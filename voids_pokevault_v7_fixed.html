@@ -1,0 +1,1420 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Outfit:wght@300;400;500;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#F0D080;--goldbtn:#A07820;
+  --bg:#080808;--bg2:#0f0f0f;--bg3:#161616;--bg4:#1e1e1e;
+  --text:#F5EDD6;--muted:#b8a882;--subtle:#6a5c3e;
+  --border:rgba(201,168,76,0.18);--border2:rgba(201,168,76,0.4);
+  --red:#e05252;--green:#52c07a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden}
+.cinzel{font-family:'Cinzel',serif}
+input,textarea,select{background:var(--bg4);border:1px solid var(--border2);color:var(--text);padding:8px 12px;border-radius:3px;font-family:'Outfit',sans-serif;font-size:0.82rem;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+input::placeholder,textarea::placeholder{color:var(--subtle)}
+select option{background:var(--bg3);color:var(--text)}
+label{font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+
+/* PAGE SYSTEM — each page is a normal in-flow block, hidden via display:none */
+.page{display:none}.page.active{display:block}
+
+/* MODAL SYSTEM — in-flow faux-modal using min-height wrapper */
+.modal-layer{display:none;min-height:500px;background:rgba(0,0,0,0.82);align-items:center;justify-content:center;padding:2rem}
+.modal-layer.open{display:flex}
+.modal-box{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2.5rem;width:100%;max-width:400px;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:transparent;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+
+/* DRAWER — side panel, in-flow using flex row */
+.drawer-layer{display:none;min-height:600px}
+.drawer-layer.open{display:flex;align-items:flex-start;justify-content:flex-end;background:rgba(0,0,0,0.75)}
+.drawer-panel{background:var(--bg3);border-left:1px solid var(--border2);width:420px;min-height:600px;padding:2rem;flex-shrink:0}
+.drawer-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.drawer-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--gold2)}
+.close-x{background:transparent;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px 8px;line-height:1}
+.close-x:hover{color:var(--text)}
+
+/* SPINNER */
+.spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-full{display:flex;align-items:center;justify-content:center;min-height:60px;gap:10px;color:var(--muted);font-size:0.82rem}
+
+/* TICKER */
+.ticker{background:var(--goldbtn);padding:9px 0;overflow:hidden}
+.ticker-inner{display:flex;gap:3rem;animation:sticker 22s linear infinite;width:max-content}
+.ticker-item{font-size:0.65rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#fff;white-space:nowrap;font-family:'Cinzel',serif}
+.ticker-dot{color:rgba(255,255,255,0.5)}
+@keyframes sticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* NAV — NO position:sticky (causes iframe issues) */
+nav{background:#0a0a0a;border-bottom:1px solid var(--border2);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;color:var(--gold2)}
+.brand span{font-size:0.68em;color:var(--gold);opacity:0.8}
+.nav-links{display:flex;gap:1.8rem;list-style:none}
+.nav-links a{color:#d4c49a;text-decoration:none;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:color 0.2s;font-weight:500}
+.nav-links a:hover{color:var(--gold2)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.lang-btn{background:rgba(201,168,76,0.12);border:1px solid var(--border2);color:#F0D080;padding:5px 12px;font-size:0.7rem;cursor:pointer;border-radius:2px;font-family:'Outfit',sans-serif;font-weight:600;transition:all 0.2s}
+.lang-btn.active,.lang-btn:hover{background:rgba(201,168,76,0.25);border-color:var(--gold2);color:#fff}
+.nav-icon-btn{background:rgba(201,168,76,0.1);border:1px solid var(--border2);color:#F0D080;padding:7px 14px;font-size:0.72rem;cursor:pointer;border-radius:2px;font-family:'Outfit',sans-serif;font-weight:600;transition:all 0.2s;white-space:nowrap}
+.nav-icon-btn:hover{background:rgba(201,168,76,0.22);color:#fff}
+.nav-admin{font-size:0.65rem;color:var(--muted);cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;transition:color 0.2s;font-weight:500;padding:4px 8px}
+.nav-admin:hover{color:var(--gold2)}
+.wish-nav{background:transparent;border:none;color:var(--muted);font-size:0.9rem;cursor:pointer;padding:6px 8px;transition:color 0.2s;font-family:'Outfit',sans-serif;font-weight:500}
+.wish-nav:hover{color:var(--gold2)}
+
+/* HERO */
+.hero{min-height:88vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--bg)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.hero-content{position:relative;text-align:center;max-width:820px;padding:2rem}
+.hero-eyebrow{font-size:0.68rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold2);margin-bottom:1.5rem;font-family:'Cinzel',serif}
+.hero-title{font-size:clamp(3rem,7vw,6rem);font-weight:900;line-height:0.92;margin-bottom:1.5rem;color:var(--text);font-family:'Cinzel',serif}
+.hero-title .gold-line{color:var(--gold2)}
+.hero-sub{font-size:0.95rem;color:var(--muted);max-width:460px;margin:0 auto 2.5rem;line-height:1.8;font-weight:300}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-gold{background:var(--goldbtn);color:#fff;border:none;padding:13px 30px;font-family:'Cinzel',serif;font-size:0.75rem;font-weight:700;letter-spacing:0.15em;cursor:pointer;border-radius:2px;transition:opacity 0.2s}
+.btn-gold:hover{opacity:0.88}
+.btn-outline{background:transparent;color:var(--gold2);border:1px solid var(--gold);padding:13px 30px;font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;cursor:pointer;border-radius:2px;transition:all 0.2s;font-weight:600}
+.btn-outline:hover{background:rgba(201,168,76,0.12);color:#fff}
+.hero-stats{display:flex;gap:3rem;justify-content:center;margin-top:4rem;padding-top:3rem;border-top:1px solid var(--border)}
+.stat-val{font-family:'Cinzel',serif;font-size:1.7rem;font-weight:700;color:var(--gold2);display:block}
+.stat-lbl{font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+
+section{padding:4.5rem 2rem}
+.sec-header{text-align:center;margin-bottom:3rem}
+.sec-eye{font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.6rem;font-family:'Cinzel',serif}
+.sec-title{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;color:var(--text);font-family:'Cinzel',serif}
+.sec-title .g{color:var(--gold2)}
+.divider{width:50px;height:1px;background:var(--gold);margin:1rem auto 0;opacity:0.5}
+
+/* NR CAROUSEL */
+.nr-section{background:var(--bg2);overflow:hidden}
+.nr-hero{position:relative;height:480px;overflow:hidden}
+.nr-slide{position:absolute;inset:0;opacity:0;transition:opacity 0.7s;display:flex}
+.nr-slide.active{opacity:1}
+.nr-slide-img{flex:0 0 44%;background:#0c0c0c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nr-slide-img img{max-width:80%;max-height:80%;object-fit:contain}
+.nr-slide-info{flex:1;padding:3rem;display:flex;flex-direction:column;justify-content:center;background:#0e0e0e}
+.nr-eye{font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.75rem;font-family:'Cinzel',serif}
+.nr-name{font-family:'Cinzel',serif;font-size:clamp(1.4rem,3vw,2.1rem);font-weight:900;color:var(--text);margin-bottom:0.6rem;line-height:1.1}
+.nr-meta{font-size:0.78rem;color:var(--muted);margin-bottom:0.5rem}
+.nr-tag{display:inline-block;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.3);color:var(--gold2);font-size:0.58rem;padding:3px 10px;border-radius:2px;letter-spacing:0.12em;text-transform:uppercase;font-family:'Cinzel',serif;margin-bottom:1.5rem}
+.nr-dots-row{display:flex;gap:6px;margin-top:auto}
+.nr-dot{width:24px;height:3px;background:rgba(201,168,76,0.2);border-radius:2px;cursor:pointer;transition:all 0.3s}
+.nr-dot.active{background:var(--gold2);width:36px}
+.nr-arrows{position:absolute;bottom:1.5rem;right:2rem;display:flex;gap:8px}
+.nr-arr{background:rgba(201,168,76,0.1);border:1px solid var(--border2);color:var(--gold2);width:36px;height:36px;cursor:pointer;border-radius:2px;font-size:1.1rem;transition:all 0.2s}
+.nr-arr:hover{background:rgba(201,168,76,0.22)}
+
+/* SMALL CAROUSEL */
+.sm-car-sec{background:var(--bg2);overflow:hidden;padding:3rem 0}
+.c-wrap{overflow:hidden;position:relative}
+.c-wrap::before,.c-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+.c-wrap::before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.c-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg2),transparent)}
+.c-track{display:flex;gap:16px;animation:sticker 35s linear infinite;width:max-content}
+.c-track:hover{animation-play-state:paused}
+.c-card{width:140px;flex-shrink:0;border-radius:5px;overflow:hidden;border:1px solid var(--border);background:var(--bg3);cursor:pointer;transition:transform 0.25s,border-color 0.25s;position:relative}
+.c-card:hover{transform:translateY(-7px) scale(1.04);border-color:var(--gold)}
+.c-card img{width:100%;height:195px;object-fit:contain;display:block;background:#0d0d0d;padding:6px}
+.c-card-lbl{padding:6px 8px;font-size:0.62rem;color:var(--muted);text-align:center}
+.jp-badge{position:absolute;top:6px;right:6px;background:var(--goldbtn);color:#fff;font-size:0.5rem;font-weight:700;padding:2px 6px;border-radius:2px;letter-spacing:0.1em;font-family:'Cinzel',serif}
+
+/* SETS */
+.sets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.25rem;max-width:1200px;margin:0 auto}
+.set-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:all 0.25s;cursor:pointer}
+.set-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.set-img{height:130px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.set-img img{max-width:90%;max-height:90%;object-fit:contain;opacity:0.85;transition:opacity 0.3s}
+.set-card:hover .set-img img{opacity:1}
+.set-body{padding:0.9rem 1rem 1rem}
+.set-lang-tag{font-size:0.58rem;letter-spacing:0.18em;color:var(--gold);text-transform:uppercase;margin-bottom:4px;font-family:'Cinzel',serif}
+.set-name{font-family:'Cinzel',serif;font-size:0.85rem;font-weight:700;color:var(--text);margin-bottom:4px}
+.set-meta{font-size:0.68rem;color:var(--muted)}
+
+/* SHOP */
+.shop-section{background:var(--bg2)}
+.filter-bar{display:flex;gap:0.6rem;justify-content:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.f-btn{background:rgba(201,168,76,0.06);border:1px solid var(--border2);color:#d4c49a;padding:6px 16px;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;font-weight:500;transition:all 0.2s}
+.f-btn.active,.f-btn:hover{border-color:var(--gold2);color:#fff;background:rgba(201,168,76,0.18)}
+.search-bar{display:flex;justify-content:center;margin-bottom:2rem}
+.search-input{width:100%;max-width:360px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:9px 14px;border-radius:3px;font-family:'Outfit',sans-serif;font-size:0.82rem;outline:none}
+.search-input:focus{border-color:var(--gold)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.25rem;max-width:1200px;margin:0 auto}
+.p-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;transition:all 0.25s;position:relative}
+.p-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.p-img{height:185px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.p-img img{width:100%;height:100%;object-fit:cover}
+.p-ph{font-family:'Cinzel',serif;font-size:3rem;color:rgba(201,168,76,0.15);font-weight:900}
+.p-info{padding:0.85rem}
+.p-lang{font-size:0.58rem;letter-spacing:0.15em;color:var(--gold2);text-transform:uppercase;margin-bottom:3px;font-family:'Cinzel',serif;font-weight:600}
+.p-name{font-size:0.82rem;font-weight:500;color:var(--text);margin-bottom:2px;line-height:1.3;cursor:pointer}
+.p-set{font-size:0.68rem;color:var(--muted);margin-bottom:10px}
+.p-footer{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.p-price{font-family:'Cinzel',serif;font-size:0.95rem;font-weight:700;color:var(--gold2)}
+.wish-btn{background:transparent;border:1px solid var(--border);color:var(--subtle);padding:5px 8px;border-radius:2px;cursor:pointer;font-size:0.75rem;transition:all 0.2s;flex-shrink:0;line-height:1}
+.wish-btn:hover,.wish-btn.on{color:var(--gold2);border-color:var(--gold)}
+.add-btn{background:var(--goldbtn);color:#fff;border:none;padding:6px 12px;font-size:0.62rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.2s;flex-shrink:0}
+.add-btn:hover{opacity:0.82}
+.p-badge{position:absolute;top:8px;left:8px;color:#fff;font-size:0.5rem;font-weight:700;padding:2px 7px;border-radius:2px;letter-spacing:0.1em;font-family:'Cinzel',serif;text-transform:uppercase}
+.badge-new{background:var(--goldbtn)}
+.badge-sale{background:var(--red)}
+.badge-hot{background:#c0392b}
+.empty-shop{text-align:center;padding:4rem;color:var(--subtle);font-size:0.85rem;border:1px dashed var(--border);border-radius:4px;max-width:1200px;margin:0 auto}
+
+/* CART ITEMS */
+.cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cart-item-thumb{width:48px;height:48px;background:var(--bg2);border-radius:3px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.cart-item-thumb img{width:100%;height:100%;object-fit:cover}
+.cart-item-ph{font-family:'Cinzel',serif;font-size:1.2rem;color:rgba(201,168,76,0.25)}
+.cart-item-name{font-size:0.82rem;font-weight:500;color:var(--text)}
+.cart-item-sub{font-size:0.68rem;color:var(--muted);margin-top:2px}
+.cart-item-price{font-family:'Cinzel',serif;font-size:0.88rem;color:var(--gold2);margin-top:4px}
+.qty-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.qty-btn{background:var(--bg4);border:1px solid var(--border);color:var(--text);width:22px;height:22px;border-radius:2px;cursor:pointer;font-size:0.85rem;line-height:1;transition:all 0.2s;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{border-color:var(--gold);color:var(--gold)}
+.qty-n{font-size:0.78rem;color:var(--text);min-width:18px;text-align:center}
+.rm-btn{background:transparent;border:none;color:var(--subtle);cursor:pointer;font-size:0.68rem;margin-left:4px;padding:0;transition:color 0.2s}
+.rm-btn:hover{color:var(--red)}
+.cart-total-row{display:flex;justify-content:space-between;padding:0.75rem 0;border-top:1px solid var(--border2);margin-top:0.75rem}
+.cart-total-val{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;color:var(--gold2)}
+.checkout-btn-full{width:100%;background:var(--goldbtn);color:#fff;border:none;padding:14px;font-family:'Cinzel',serif;font-size:0.78rem;font-weight:700;letter-spacing:0.18em;cursor:pointer;border-radius:2px;margin-top:0.75rem;transition:opacity 0.2s}
+.checkout-btn-full:hover{opacity:0.88}
+.empty-cart{text-align:center;padding:3rem 0;color:var(--subtle);font-size:0.82rem}
+.keep-shopping-link{display:block;text-align:center;margin-top:1rem;font-size:0.75rem;color:var(--gold2);cursor:pointer;text-transform:uppercase;letter-spacing:0.1em}
+.keep-shopping-link:hover{opacity:0.8}
+
+/* WISHLIST ITEMS */
+.wish-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.wish-item-info{flex:1}
+.wish-item-name{font-size:0.82rem;font-weight:500;color:var(--text)}
+.wish-item-sub{font-size:0.68rem;color:var(--muted);margin-top:2px}
+.wish-item-price{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold2);flex-shrink:0}
+.wish-add{background:var(--goldbtn);color:#fff;border:none;padding:5px 10px;font-size:0.6rem;font-weight:600;cursor:pointer;border-radius:2px;transition:opacity 0.2s;flex-shrink:0}
+.wish-add:hover{opacity:0.82}
+.wish-rm{background:transparent;border:none;color:var(--subtle);cursor:pointer;font-size:0.75rem;padding:0;transition:color 0.2s;flex-shrink:0}
+.wish-rm:hover{color:var(--red)}
+
+/* PRODUCT QUICKVIEW MODAL */
+.pv-modal-box{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;width:100%;max-width:660px;position:relative;overflow:hidden}
+.pv-modal-img{height:260px;background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv-modal-img img{max-width:100%;max-height:100%;object-fit:contain;padding:1.5rem}
+.pv-modal-ph{font-family:'Cinzel',serif;font-size:5rem;color:rgba(201,168,76,0.1);font-weight:900}
+.pv-modal-body{padding:1.75rem}
+.pv-modal-lang{font-size:0.6rem;letter-spacing:0.2em;color:var(--gold2);text-transform:uppercase;font-family:'Cinzel',serif;margin-bottom:5px}
+.pv-modal-name{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:3px}
+.pv-modal-set{font-size:0.78rem;color:var(--muted);margin-bottom:1rem}
+.pv-modal-price{font-family:'Cinzel',serif;font-size:1.8rem;font-weight:700;color:var(--gold2);margin-bottom:1.25rem}
+.pv-modal-actions{display:flex;gap:0.75rem}
+.pv-add-btn{flex:1;background:var(--goldbtn);color:#fff;border:none;padding:13px;font-family:'Cinzel',serif;font-size:0.78rem;font-weight:700;letter-spacing:0.15em;cursor:pointer;border-radius:2px;transition:opacity 0.2s}
+.pv-add-btn:hover{opacity:0.88}
+.pv-wish-btn{background:transparent;border:1px solid var(--border2);color:var(--gold2);padding:13px 14px;border-radius:2px;cursor:pointer;font-size:0.85rem;transition:all 0.2s}
+.pv-wish-btn:hover{background:rgba(201,168,76,0.1)}
+.ship-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(201,168,76,0.08);border:1px solid var(--border);color:var(--muted);font-size:0.68rem;padding:4px 10px;border-radius:2px;margin-right:5px;margin-bottom:5px}
+
+/* TOAST — in-flow at top of body, collapses when hidden */
+.toast-bar{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:0 20px;border-radius:4px;font-size:0.78rem;text-align:center;overflow:hidden;max-height:0;transition:max-height 0.3s,padding 0.3s,margin 0.3s}
+.toast-bar.show{max-height:50px;padding:10px 20px;margin-bottom:8px}
+.t-gold{color:var(--gold2);font-family:'Cinzel',serif;font-weight:700}
+
+/* AUTH MODAL */
+.modal-tabs{display:flex;margin-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.modal-tab{background:transparent;border:none;color:var(--muted);padding:8px 20px;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:500;border-bottom:2px solid transparent;transition:all 0.2s;margin-bottom:-1px}
+.modal-tab.active{color:var(--gold2);border-bottom-color:var(--gold2)}
+.auth-form{display:none}.auth-form.active{display:block}
+.auth-err{color:var(--red);font-size:0.72rem;margin-top:8px;display:none}
+.auth-err.show{display:block}
+.auth-ok{color:var(--green);font-size:0.72rem;margin-top:8px;display:none}
+.auth-ok.show{display:block}
+.fg{margin-bottom:12px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.modal-title{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;color:var(--gold2);margin-bottom:0.4rem}
+.modal-sub{font-size:0.75rem;color:var(--muted);margin-bottom:1.5rem}
+
+/* USER DROPDOWN */
+.user-menu-wrap{position:relative}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:rgba(201,168,76,0.2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.72rem;font-weight:700;color:var(--gold2);font-family:'Cinzel',serif;transition:all 0.2s}
+.user-avatar:hover{background:rgba(201,168,76,0.3)}
+.user-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;width:210px;z-index:100}
+.user-dropdown.open{display:block}
+.user-dd-header{padding:0.75rem 1rem;border-bottom:1px solid var(--border)}
+.user-dd-name{font-size:0.82rem;font-weight:600;color:var(--text)}
+.user-dd-email{font-size:0.68rem;color:var(--muted);margin-top:2px}
+.dd-item{display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--muted);padding:8px 1rem;font-size:0.75rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.dd-item:hover{color:var(--gold2);background:rgba(201,168,76,0.06)}
+.dd-item.danger:hover{color:var(--red);background:rgba(224,82,82,0.08)}
+
+/* ABOUT */
+.about-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1100px;margin:0 auto}
+.about-inner h2{font-family:'Cinzel',serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;margin-bottom:1.25rem;line-height:1.1;color:var(--text)}
+.about-inner p{color:var(--muted);line-height:1.8;font-size:0.88rem;margin-bottom:0.9rem;font-weight:300}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-top:1.5rem}
+.feat{padding:0.9rem;border:1px solid var(--border);border-radius:3px;background:var(--bg3)}
+.feat-t{font-size:0.75rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.feat-d{font-size:0.68rem;color:var(--muted)}
+.vault-box{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:2rem;text-align:center}
+.vault-v{font-family:'Cinzel',serif;font-size:5rem;font-weight:900;color:var(--gold2);line-height:1}
+.vault-sub{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:1.25rem;background:var(--border)}
+.vm{background:var(--bg3);padding:0.9rem;text-align:center}
+.vm-val{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold2);font-weight:700}
+.vm-lbl{font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:3rem 2rem 1.5rem}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
+.footer-brand-txt{font-size:0.78rem;color:var(--muted);line-height:1.7;font-weight:300;margin-top:0.6rem;max-width:270px}
+.footer-col h4{font-family:'Cinzel',serif;font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold2);margin-bottom:0.9rem}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:0.5rem}
+.footer-col a{color:var(--muted);text-decoration:none;font-size:0.75rem;cursor:pointer;transition:color 0.2s}
+.footer-col a:hover{color:var(--gold2)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.25rem;display:flex;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto;flex-wrap:wrap;gap:0.5rem}
+.footer-copy{font-size:0.68rem;color:var(--muted)}
+
+/* CHECKOUT */
+.checkout-page{max-width:960px;margin:0 auto;padding:3rem 2rem}
+.checkout-grid{display:grid;grid-template-columns:1fr 360px;gap:2.5rem;align-items:start;margin-top:2rem}
+.form-section{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1.5rem;margin-bottom:1.5rem}
+.fsec-title{font-family:'Cinzel',serif;font-size:0.78rem;font-weight:700;color:var(--gold2);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1.2rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border)}
+.order-summary{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1.5rem}
+.order-item-r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.79rem}
+.order-total-r{display:flex;justify-content:space-between;padding:12px 0}
+.place-btn{width:100%;background:var(--goldbtn);color:#fff;border:none;padding:14px;font-family:'Cinzel',serif;font-size:0.78rem;font-weight:700;letter-spacing:0.18em;cursor:pointer;border-radius:2px;margin-top:1.25rem;transition:opacity 0.2s}
+.place-btn:hover{opacity:0.88}
+.back-link{color:var(--muted);font-size:0.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:1.5rem;text-transform:uppercase;letter-spacing:0.1em;transition:color 0.2s;font-weight:500}
+.back-link:hover{color:var(--gold2)}
+.ship-opt{padding:10px 12px;border:1px solid var(--border);border-radius:3px;cursor:pointer;margin-bottom:6px;transition:all 0.2s}
+.ship-opt:hover,.ship-opt.selected{border-color:var(--gold);background:rgba(201,168,76,0.07)}
+.ship-opt-name{font-size:0.78rem;font-weight:500;color:var(--text)}
+.ship-opt-desc{font-size:0.65rem;color:var(--muted);margin-top:2px}
+.ship-opt-price{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold2);float:right;margin-top:-18px}
+.pay-method{padding:12px;border:1px solid var(--border);border-radius:4px;cursor:pointer;margin-bottom:7px;transition:all 0.2s;display:flex;align-items:center;gap:12px}
+.pay-method:hover,.pay-method.selected{border-color:var(--gold);background:rgba(201,168,76,0.06)}
+.pay-method-icon{width:34px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:0.95rem;flex-shrink:0}
+.pay-method-info{flex:1}
+.pay-method-name{font-size:0.82rem;font-weight:600;color:var(--text)}
+.pay-method-desc{font-size:0.68rem;color:var(--muted);margin-top:1px}
+.pay-badge{font-size:0.58rem;padding:2px 7px;border-radius:2px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;border:1px solid;margin-left:auto}
+.badge-sg{color:#52c07a;border-color:rgba(82,192,122,0.3);background:rgba(82,192,122,0.08)}
+.badge-intl{color:#7ec8e3;border-color:rgba(126,200,227,0.3);background:rgba(126,200,227,0.08)}
+.badge-crypto{color:#F0D080;border-color:rgba(240,208,128,0.3);background:rgba(240,208,128,0.08)}
+.pay-detail{background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:1.25rem;margin-top:0.75rem;display:none}
+.pay-detail.show{display:block}
+.qr-wrap{text-align:center;padding:0.5rem}
+.qr-wrap img{width:170px;height:170px;object-fit:contain;border-radius:4px;border:1px solid var(--border)}
+.qr-label{font-size:0.72rem;color:var(--muted);margin-top:8px}
+.paypal-link{display:inline-flex;align-items:center;gap:8px;background:#0070ba;color:#fff;padding:10px 20px;border-radius:4px;text-decoration:none;font-size:0.78rem;font-weight:600;font-family:'Outfit',sans-serif;margin-top:0.75rem;transition:opacity 0.2s}
+.paypal-link:hover{opacity:0.88}
+
+/* CONFIRM */
+.confirm-page{max-width:620px;margin:0 auto;padding:4rem 2rem;text-align:center}
+.confirm-box{background:var(--bg3);border:1px solid var(--border2);border-radius:4px;padding:1.5rem;text-align:left;margin-bottom:2rem}
+.confirm-row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.8rem;border-bottom:1px solid var(--border)}
+.confirm-row:last-child{border-bottom:none}
+.confirm-lbl{color:var(--muted)}
+.confirm-val{color:var(--text);font-weight:500}
+.pay-instructions{background:rgba(201,168,76,0.06);border:1px solid var(--border2);border-radius:4px;padding:1.25rem;margin-bottom:1.5rem;text-align:left}
+.pay-instructions h3{font-family:'Cinzel',serif;font-size:0.8rem;color:var(--gold2);margin-bottom:0.75rem}
+.pay-instructions p{font-size:0.78rem;color:var(--muted);line-height:1.7;margin-bottom:0.5rem}
+
+/* POLICY */
+.policy-page{max-width:700px;margin:0 auto;padding:4rem 2rem}
+.policy-page h1{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--text);margin-bottom:0.5rem}
+.policy-page p{color:var(--muted);line-height:1.9;font-size:0.88rem;white-space:pre-wrap}
+
+/* ORDERS PAGE */
+.orders-page{max-width:800px;margin:0 auto;padding:3rem 2rem}
+.order-status{font-size:0.58rem;padding:3px 8px;border-radius:2px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600}
+.st-pending{background:rgba(232,184,75,0.13);color:#e8b84b;border:1px solid rgba(232,184,75,0.3)}
+.st-fulfilled{background:rgba(82,192,122,0.1);color:#52c07a;border:1px solid rgba(82,192,122,0.25)}
+
+/* ADMIN */
+.admin-wrapper{min-height:100vh;background:var(--bg);display:flex}
+.admin-sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--border);flex-shrink:0;padding:1.5rem 0;overflow-y:auto}
+.admin-logo{font-family:'Cinzel',serif;font-size:0.82rem;font-weight:700;color:var(--gold2);padding:0 1.25rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
+.admin-logo span{display:block;font-size:0.6rem;color:var(--muted);font-family:'Outfit',sans-serif;letter-spacing:0.05em;margin-top:2px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 1.25rem;font-size:0.76rem;color:var(--muted);cursor:pointer;transition:all 0.18s;letter-spacing:0.04em;border-left:2px solid transparent;font-weight:500}
+.sb-item:hover{color:var(--text);background:rgba(201,168,76,0.04)}
+.sb-item.active{color:var(--gold2);background:rgba(201,168,76,0.07);border-left-color:var(--gold2)}
+.sb-sep{height:1px;background:var(--border);margin:0.75rem 1.25rem}
+.admin-main{flex:1;overflow-y:auto;padding:2rem}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.admin-page-title{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:700;color:var(--text)}
+.preview-btn{background:transparent;border:1px solid var(--border2);color:var(--gold2);padding:7px 16px;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.2s;font-weight:500}
+.preview-btn:hover{background:rgba(201,168,76,0.08)}
+.admin-panel{display:none}.admin-panel.active{display:block}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.metric-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1.25rem}
+.metric-lbl{font-size:0.62rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.metric-val{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:700;color:var(--gold2)}
+.admin-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1.5rem;margin-bottom:1.5rem}
+.admin-card-title{font-family:'Cinzel',serif;font-size:0.76rem;font-weight:700;color:var(--gold2);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:1.25rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border)}
+.fga{margin-bottom:1rem}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.fr2a{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.save-btn{background:var(--goldbtn);color:#fff;border:none;padding:9px 22px;font-size:0.72rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:opacity 0.2s}
+.save-btn:hover{opacity:0.85}
+.del-btn{background:transparent;border:1px solid rgba(224,82,82,0.35);color:var(--red);padding:5px 12px;font-size:0.65rem;cursor:pointer;border-radius:2px;transition:all 0.2s}
+.del-btn:hover{background:rgba(224,82,82,0.1)}
+.succ{background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.3);color:#52c07a;padding:8px 14px;border-radius:3px;font-size:0.73rem;margin-top:12px;display:none}
+.succ.show{display:block}
+.errmsg{background:rgba(224,82,82,0.08);border:1px solid rgba(224,82,82,0.3);color:var(--red);padding:8px 14px;border-radius:3px;font-size:0.73rem;margin-top:12px;display:none}
+.errmsg.show{display:block}
+.prod-table{width:100%;border-collapse:collapse;font-size:0.76rem}
+.prod-table th{text-align:left;padding:8px 12px;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500}
+.prod-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.prod-table tr:last-child td{border-bottom:none}
+.prod-table tr:hover td{background:rgba(201,168,76,0.02)}
+.tbl-price{font-family:'Cinzel',serif;color:var(--gold2)}
+.tbl-tag{font-size:0.56rem;padding:2px 7px;border-radius:2px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;border:1px solid}
+.tbl-en{color:#7ec8e3;border-color:rgba(126,200,227,0.3);background:rgba(126,200,227,0.07)}
+.tbl-jp{color:#F0D080;border-color:rgba(240,208,128,0.3);background:rgba(240,208,128,0.07)}
+.edit-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:4px 10px;font-size:0.6rem;cursor:pointer;border-radius:2px;transition:all 0.2s}
+.edit-btn:hover{color:var(--gold2);border-color:var(--gold)}
+.ship-check-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:3px;margin-bottom:5px}
+.ship-check-item input{width:auto}
+.ship-check-label{font-size:0.75rem;color:var(--text);flex:1;margin:0;text-transform:none;letter-spacing:0}
+.ship-check-price{font-size:0.72rem;color:var(--gold2);font-family:'Cinzel',serif}
+.badge-toggle-row{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:4px}
+.btoggle{background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 12px;font-size:0.68rem;cursor:pointer;border-radius:2px;transition:all 0.2s;font-family:'Outfit',sans-serif}
+.btoggle.active{border-color:var(--gold);color:var(--gold2);background:rgba(201,168,76,0.08)}
+</style>
+
+<!-- TOAST — in-flow at very top, collapses when empty -->
+<div class="toast-bar" id="toast-bar"></div>
+
+<!-- ═══════════════ STORE PAGE ═══════════════ -->
+<div class="page active" id="page-store">
+
+<div class="ticker"><div class="ticker-inner" id="ticker-track">
+  <span class="ticker-item" id="t1">New Release ✦ Stellar Crown</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t2">Japanese Exclusive ✦ Night Wanderer</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t3">Free Shipping Over $150</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t4">Prismatic Evolutions Now In Stock</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t1b">New Release ✦ Stellar Crown</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t2b">Japanese Exclusive ✦ Night Wanderer</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t3b">Free Shipping Over $150</span><span class="ticker-dot">◆</span>
+  <span class="ticker-item" id="t4b">Prismatic Evolutions Now In Stock</span>
+</div></div>
+
+<nav>
+  <div class="brand">Void's <span>PokeVault</span></div>
+  <ul class="nav-links">
+    <li><a onclick="scrollSec('releases-sec')">New Releases</a></li>
+    <li><a onclick="scrollSec('sets-sec')">Sets</a></li>
+    <li><a onclick="scrollSec('shop-sec')">Shop</a></li>
+    <li><a onclick="scrollSec('about-sec')">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-btn active" onclick="setLang('EN',this)">EN</button>
+    <button class="lang-btn" onclick="setLang('JP',this)">JP</button>
+    <button class="wish-nav" id="wish-nav-btn" onclick="showPage('page-wishlist')">♡ <span id="wish-count"></span></button>
+    <button class="nav-icon-btn" id="cart-nav-btn" onclick="showPage('page-cart')">Cart (0)</button>
+    <div class="user-menu-wrap">
+      <button class="nav-icon-btn" id="auth-btn" onclick="showPage('page-auth')">Sign In</button>
+      <div class="user-avatar" id="user-avatar" style="display:none" onclick="toggleUserMenu()"></div>
+      <div class="user-dropdown" id="user-dropdown">
+        <div class="user-dd-header"><div class="user-dd-name" id="dd-name"></div><div class="user-dd-email" id="dd-email"></div></div>
+        <button class="dd-item" onclick="showPage('page-orders');closeUserMenu()">My Orders</button>
+        <button class="dd-item" onclick="showPage('page-wishlist');closeUserMenu()">My Wishlist</button>
+        <button class="dd-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <span class="nav-admin" onclick="openAdmin()">Admin</span>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" id="hero-eyebrow">✦ Premium Pokémon TCG Destination</div>
+    <h1 class="hero-title" id="hero-title">The Vault<br><span class="gold-line">Opens Here.</span></h1>
+    <p class="hero-sub" id="hero-sub">English. Japanese. Ultra Rare. Every card graded, authenticated, and shipped with obsessive care.</p>
+    <div class="hero-ctas">
+      <button class="btn-gold" id="hero-btn1" onclick="scrollSec('shop-sec')">Shop New Releases</button>
+      <button class="btn-outline" id="hero-btn2" onclick="scrollSec('sets-sec')">Browse All Sets</button>
+    </div>
+    <div class="hero-stats">
+      <div><span class="stat-val" id="stat-stock">—</span><span class="stat-lbl">Cards In Stock</span></div>
+      <div><span class="stat-val">500+</span><span class="stat-lbl">Sets Available</span></div>
+      <div><span class="stat-val">4.9★</span><span class="stat-lbl">Avg. Rating</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="nr-section" id="releases-sec">
+  <div class="nr-hero" id="nr-hero"><div class="loading-full"><div class="spin"></div> Loading latest releases...</div></div>
+</div>
+<section class="sm-car-sec">
+  <div class="c-wrap"><div class="c-track" id="c-track"><div class="loading-full"><div class="spin"></div></div></div></div>
+</section>
+
+<section style="background:var(--bg);padding:4.5rem 2rem" id="sets-sec">
+  <div class="sec-header"><div class="sec-eye">English & Japanese</div><h2 class="sec-title cinzel">Featured <span class="g">Sets</span></h2><div class="divider"></div></div>
+  <div class="sets-grid" id="sets-grid"><div class="loading-full"><div class="spin"></div></div></div>
+</section>
+
+<section class="shop-section" id="shop-sec">
+  <div class="sec-header"><div class="sec-eye">Singles & Sealed</div><h2 class="sec-title cinzel">Shop The <span class="g">Vault</span></h2><div class="divider"></div></div>
+  <div class="filter-bar">
+    <button class="f-btn active" onclick="filterShop('all',this)">All</button>
+    <button class="f-btn" onclick="filterShop('en',this)">English</button>
+    <button class="f-btn" onclick="filterShop('jp',this)">Japanese</button>
+    <button class="f-btn" onclick="filterShop('ultra',this)">Ultra Rare</button>
+    <button class="f-btn" onclick="filterShop('sealed',this)">Sealed</button>
+  </div>
+  <div class="search-bar"><input class="search-input" type="text" id="shop-search" placeholder="Search cards, sets..." oninput="searchShop(this.value)"></div>
+  <div id="shop-grid"><div class="loading-full"><div class="spin"></div></div></div>
+</section>
+
+<section style="background:var(--bg);padding:5rem 2rem" id="about-sec">
+  <div class="about-inner">
+    <div>
+      <span style="font-size:0.65rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem;display:block;font-family:'Cinzel',serif">✦ About Void's PokeVault</span>
+      <h2>Built by Collectors,<br><span style="color:var(--gold2)">For Collectors.</span></h2>
+      <p>Void's PokeVault started as a passion project hunting down rare Japanese exclusives and iconic English sets. Today it's the most trusted destination for serious collectors globally.</p>
+      <p>Every card is inspected, sleeve-protected, and shipped within 24 hours. We stock both English and Japanese markets so you never miss a pull.</p>
+      <div class="feats">
+        <div class="feat"><div class="feat-t">Authenticated</div><div class="feat-d">All cards verified genuine</div></div>
+        <div class="feat"><div class="feat-t">JP Imports</div><div class="feat-d">Direct from Japan weekly</div></div>
+        <div class="feat"><div class="feat-t">Fast Ship</div><div class="feat-d">24h dispatch, tracked</div></div>
+        <div class="feat"><div class="feat-t">Grading</div><div class="feat-d">PSA & BGS accepted</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="vault-box">
+        <div class="vault-v">V</div><div class="vault-sub">Void's PokeVault</div>
+        <div class="vm-grid">
+          <div class="vm"><div class="vm-val" id="vm-count">—</div><div class="vm-lbl">Cards</div></div>
+          <div class="vm"><div class="vm-val">98%</div><div class="vm-lbl">Satisfaction</div></div>
+          <div class="vm"><div class="vm-val">180+</div><div class="vm-lbl">Countries</div></div>
+          <div class="vm"><div class="vm-val">5yr</div><div class="vm-lbl">Trusted</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div><div class="brand cinzel" style="font-size:1rem">Void's <span style="font-size:0.75em;opacity:0.7">PokeVault</span></div><p class="footer-brand-txt" id="footer-about">The premier destination for English and Japanese Pokémon TCG.</p></div>
+    <div class="footer-col"><h4>Shop</h4><ul><li><a onclick="scrollSec('shop-sec')">New Releases</a></li><li><a onclick="scrollSec('shop-sec')">Singles</a></li><li><a onclick="scrollSec('shop-sec')">Sealed</a></li></ul></div>
+    <div class="footer-col"><h4>Info</h4><ul><li><a onclick="showPage('page-policy','shipping')">Shipping Policy</a></li><li><a onclick="showPage('page-policy','returns')">Returns</a></li><li><a onclick="showPage('page-policy','terms')">Terms</a></li></ul></div>
+    <div class="footer-col"><h4 id="footer-connect-title">Connect</h4><ul id="footer-social-list"><li><a>Instagram</a></li><li><a>Discord</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy" id="footer-copy">© 2026 Void's PokeVault. All rights reserved.</span>
+    <span class="nav-admin" onclick="openAdmin()">Admin</span>
+  </div>
+</footer>
+</div>
+
+<!-- ═══════════════ CART PAGE ═══════════════ -->
+<div class="page" id="page-cart">
+  <div class="ticker" style="cursor:default"><div class="ticker-inner"><span class="ticker-item">Your Cart ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Free Shipping Over $150</span><span class="ticker-dot">◆</span><span class="ticker-item">Your Cart ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Free Shipping Over $150</span></div></div>
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store')">← Continue Shopping</button></nav>
+  <div style="max-width:700px;margin:0 auto;padding:3rem 2rem">
+    <h1 class="cinzel" style="font-size:1.5rem;color:var(--text);margin-bottom:2rem">Your Cart</h1>
+    <div id="cart-page-contents"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ WISHLIST PAGE ═══════════════ -->
+<div class="page" id="page-wishlist">
+  <div class="ticker" style="cursor:default"><div class="ticker-inner"><span class="ticker-item">Your Wishlist ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Save cards for later</span><span class="ticker-dot">◆</span><span class="ticker-item">Your Wishlist ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Save cards for later</span></div></div>
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store')">← Back to Store</button></nav>
+  <div style="max-width:700px;margin:0 auto;padding:3rem 2rem">
+    <h1 class="cinzel" style="font-size:1.5rem;color:var(--text);margin-bottom:2rem">♡ Wishlist</h1>
+    <div id="wish-page-contents"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ PRODUCT QUICKVIEW PAGE ═══════════════ -->
+<div class="page" id="page-product">
+  <div class="ticker" style="cursor:default"><div class="ticker-inner"><span class="ticker-item">Product Detail ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Authenticated · Sealed · Shipped Fast</span><span class="ticker-dot">◆</span><span class="ticker-item">Product Detail ✦ Void's PokeVault</span></div></div>
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" id="back-to-shop-btn" onclick="showPage('page-store')">← Back to Shop</button></nav>
+  <div style="max-width:720px;margin:0 auto;padding:3rem 2rem" id="product-detail-contents"></div>
+</div>
+
+<!-- ═══════════════ AUTH PAGE ═══════════════ -->
+<div class="page" id="page-auth">
+  <div class="ticker" style="cursor:default"><div class="ticker-inner"><span class="ticker-item">Sign In ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">Track orders · Save wishlist</span><span class="ticker-dot">◆</span><span class="ticker-item">Sign In ✦ Void's PokeVault</span></div></div>
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store')">← Back</button></nav>
+  <div style="max-width:420px;margin:3rem auto;padding:0 2rem">
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2.5rem">
+      <div class="modal-title">Void's PokeVault</div>
+      <div class="modal-sub">Sign in to track orders and save your wishlist</div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchAuthTab('login',this)">Sign In</button>
+        <button class="modal-tab" onclick="switchAuthTab('register',this)">Create Account</button>
+      </div>
+      <div class="auth-form active" id="auth-login">
+        <div class="fg"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="li-pass" placeholder="Your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="auth-err" id="li-err">Incorrect email or password.</div>
+        <button class="save-btn" style="width:100%;margin-top:6px" onclick="doLogin()">Sign In</button>
+      </div>
+      <div class="auth-form" id="auth-register">
+        <div class="fr2"><div class="fg"><label>First Name</label><input type="text" id="reg-fname" placeholder="John"></div><div class="fg"><label>Last Name</label><input type="text" id="reg-lname" placeholder="Doe"></div></div>
+        <div class="fg"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+        <div class="fg"><label>Password</label><input type="password" id="reg-pass" placeholder="Min. 6 characters"></div>
+        <div class="auth-err" id="reg-err"></div>
+        <div class="auth-ok" id="reg-ok">Account created! Signing you in...</div>
+        <button class="save-btn" style="width:100%;margin-top:6px" onclick="doRegister()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CHECKOUT PAGE ═══════════════ -->
+<div class="page" id="page-checkout">
+  <div class="ticker" style="cursor:default"><div class="ticker-inner"><span class="ticker-item">Secure Checkout ✦ Void's PokeVault</span><span class="ticker-dot">◆</span><span class="ticker-item">PayLah · PayNow · PayPal · Crypto</span><span class="ticker-dot">◆</span><span class="ticker-item">Secure Checkout ✦ Void's PokeVault</span></div></div>
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-cart')">← Cart</button></nav>
+  <div class="checkout-page">
+    <span class="back-link" onclick="showPage('page-cart')">← Back to Cart</span>
+    <h1 class="cinzel" style="font-size:1.5rem;color:var(--text);margin-bottom:0.25rem">Checkout</h1>
+    <div class="checkout-grid">
+      <div>
+        <div class="form-section"><div class="fsec-title">Contact</div>
+          <div class="fg"><label>Email</label><input type="email" id="co-email" placeholder="you@example.com"></div>
+          <div class="fr2"><div><label>First Name</label><input type="text" id="co-fname" placeholder="John"></div><div><label>Last Name</label><input type="text" id="co-lname" placeholder="Doe"></div></div>
+        </div>
+        <div class="form-section"><div class="fsec-title">Shipping Address</div>
+          <div class="fg"><label>Street Address</label><input type="text" id="co-addr" placeholder="123 Main Street"></div>
+          <div class="fr2"><div><label>City</label><input type="text" id="co-city" placeholder="Singapore"></div><div><label>Postal Code</label><input type="text" id="co-zip" placeholder="123456"></div></div>
+          <div class="fg"><label>Country</label><select id="co-country"><option>Singapore</option><option>United States</option><option>United Kingdom</option><option>Australia</option><option>Japan</option><option>Canada</option><option>Germany</option><option>Other</option></select></div>
+        </div>
+        <div class="form-section"><div class="fsec-title">Shipping Method</div><div id="co-shipping-options"><div class="loading-full"><div class="spin"></div></div></div></div>
+        <div class="form-section">
+          <div class="fsec-title">Payment Method</div>
+          <div class="pay-method selected" id="pay-paylah" onclick="selectPayment('paylah')">
+            <div class="pay-method-icon" style="background:rgba(219,68,55,0.15)">💳</div>
+            <div class="pay-method-info"><div class="pay-method-name">PayLah!</div><div class="pay-method-desc">DBS PayLah — instant SG transfer</div></div>
+            <span class="pay-badge badge-sg">SG</span>
+          </div>
+          <div class="pay-method" id="pay-paynow" onclick="selectPayment('paynow')">
+            <div class="pay-method-icon" style="background:rgba(126,200,227,0.12)">🏦</div>
+            <div class="pay-method-info"><div class="pay-method-name">PayNow</div><div class="pay-method-desc">Bank transfer via PayNow QR</div></div>
+            <span class="pay-badge badge-sg">SG</span>
+          </div>
+          <div class="pay-method" id="pay-paypal" onclick="selectPayment('paypal')">
+            <div class="pay-method-icon" style="background:rgba(0,112,186,0.15)">🌐</div>
+            <div class="pay-method-info"><div class="pay-method-name">PayPal</div><div class="pay-method-desc">Pay via PayPal — international</div></div>
+            <span class="pay-badge badge-intl">Intl</span>
+          </div>
+          <div class="pay-method" id="pay-crypto" onclick="selectPayment('crypto')">
+            <div class="pay-method-icon" style="background:rgba(240,208,128,0.12)">₿</div>
+            <div class="pay-method-info"><div class="pay-method-name">Crypto</div><div class="pay-method-desc">BTC, ETH, USDT — no KYC</div></div>
+            <span class="pay-badge badge-crypto">No KYC</span>
+          </div>
+          <div id="pay-detail-paylah" class="pay-detail show">
+            <div class="qr-wrap"><img id="paylah-qr-img" src="" alt="PayLah QR"><div class="qr-label">Scan with DBS PayLah</div></div>
+          </div>
+          <div id="pay-detail-paynow" class="pay-detail">
+            <div id="paynow-qr-area"><div style="padding:1.5rem;color:var(--subtle);font-size:0.8rem;border:1px dashed var(--border);border-radius:4px">PayNow QR not configured yet. Admin → Payment Settings.</div></div>
+          </div>
+          <div id="pay-detail-paypal" class="pay-detail">
+            <p style="font-size:0.78rem;color:var(--muted);margin-bottom:0.75rem">After placing your order, send the total to our PayPal:</p>
+            <a class="paypal-link" id="paypal-link-btn" href="https://www.paypal.com/paypalme/manivinisg" target="_blank">Pay via PayPal.Me →</a>
+          </div>
+          <div id="pay-detail-crypto" class="pay-detail">
+            <p style="font-size:0.78rem;color:var(--muted)">Crypto wallet address will be shown on your confirmation page.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="order-summary">
+          <div class="fsec-title" style="margin-bottom:1rem">Order Summary</div>
+          <div id="co-items"></div>
+          <div class="order-item-r" style="border-top:1px solid var(--border);margin-top:4px"><span style="color:var(--muted)">Subtotal</span><span style="color:var(--text);font-family:'Cinzel',serif" id="co-sub"></span></div>
+          <div class="order-item-r"><span style="color:var(--muted)">Shipping</span><span style="color:var(--gold2);font-family:'Cinzel',serif" id="co-ship-display">—</span></div>
+          <div class="order-total-r"><span class="cinzel" style="font-size:0.85rem;font-weight:700;color:var(--text)">Total</span><span class="cinzel" style="font-size:1.1rem;font-weight:700;color:var(--gold2)" id="co-total">—</span></div>
+          <button class="place-btn" onclick="placeOrder()">Place Order ✦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONFIRM PAGE ═══════════════ -->
+<div class="page" id="page-confirm">
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store');resetCart()">Continue Shopping</button></nav>
+  <div class="confirm-page">
+    <div style="font-family:'Cinzel',serif;font-size:3rem;color:var(--gold2);margin-bottom:1.5rem">✦</div>
+    <h1 class="cinzel" style="font-size:1.8rem;font-weight:700;color:var(--text);margin-bottom:1rem">Order Placed!</h1>
+    <div class="pay-instructions" id="pay-instructions-box" style="display:none"></div>
+    <p style="color:var(--muted);font-size:0.88rem;line-height:1.7;margin-bottom:2rem">Complete your payment to trigger dispatch. We'll ship within 24 hours of confirmation.</p>
+    <div class="confirm-box" id="confirm-details"></div>
+    <button class="btn-gold" onclick="showPage('page-store');resetCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MY ORDERS PAGE ═══════════════ -->
+<div class="page" id="page-orders">
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store')">← Back</button></nav>
+  <div class="orders-page">
+    <h1 class="cinzel" style="font-size:1.4rem;color:var(--text);margin-bottom:0.5rem">My Orders</h1>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:2rem">Your order history</p>
+    <div id="my-orders-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ POLICY PAGE ═══════════════ -->
+<div class="page" id="page-policy">
+  <nav><div class="brand cinzel">Void's <span>PokeVault</span></div><div></div><button class="nav-icon-btn" onclick="showPage('page-store')">← Back</button></nav>
+  <div class="policy-page"><h1 id="policy-title">Policy</h1><p id="policy-body" style="margin-top:1.5rem"></p></div>
+</div>
+
+<!-- ═══════════════ ADMIN PAGE ═══════════════ -->
+<div class="page" id="page-admin">
+<div class="admin-wrapper">
+  <div class="admin-sidebar">
+    <div class="admin-logo">◈ Admin Panel<span>Void's PokeVault</span></div>
+    <div class="sb-item active" onclick="showAdminPanel('dashboard',this)"><span>◉</span> Dashboard</div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showAdminPanel('banner',this)"><span>◈</span> Ticker Banner</div>
+    <div class="sb-item" onclick="showAdminPanel('hero',this)"><span>◎</span> Hero Section</div>
+    <div class="sb-item" onclick="showAdminPanel('footer',this)"><span>◫</span> Footer & Policies</div>
+    <div class="sb-item" onclick="showAdminPanel('social',this)"><span>◧</span> Social & Links</div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showAdminPanel('products',this)"><span>◪</span> Products</div>
+    <div class="sb-item" onclick="showAdminPanel('sets',this)"><span>◬</span> Sets</div>
+    <div class="sb-item" onclick="showAdminPanel('shipping',this)"><span>◭</span> Shipping Options</div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showAdminPanel('payments',this)"><span>◮</span> Payment Settings</div>
+    <div class="sb-item" onclick="showAdminPanel('orders',this)"><span>◯</span> Orders</div>
+    <div class="sb-item" onclick="showAdminPanel('users',this)"><span>◰</span> Users</div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showAdminPanel('settings',this)"><span>◱</span> Site Settings</div>
+    <div class="sb-sep"></div>
+    <div class="sb-item" onclick="showPage('page-store')"><span>→</span> View Store</div>
+  </div>
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div class="admin-page-title" id="admin-page-title">Dashboard</div>
+      <button class="preview-btn" onclick="showPage('page-store')">View Live Store →</button>
+    </div>
+
+    <div class="admin-panel active" id="panel-dashboard">
+      <div class="metric-row">
+        <div class="metric-card"><div class="metric-lbl">Products</div><div class="metric-val" id="m-prods">—</div></div>
+        <div class="metric-card"><div class="metric-lbl">Orders</div><div class="metric-val" id="m-orders">—</div></div>
+        <div class="metric-card"><div class="metric-lbl">Revenue</div><div class="metric-val" id="m-rev">—</div></div>
+        <div class="metric-card"><div class="metric-lbl">Users</div><div class="metric-val" id="m-users">—</div></div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">Recent Orders</div><div id="dash-orders"><div class="loading-full"><div class="spin"></div></div></div></div>
+      <div class="admin-card"><div class="admin-card-title">Quick Actions</div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+          <button class="save-btn" onclick="showAdminPanel('products',document.querySelector('[onclick*=products]'))">+ Add Product</button>
+          <button class="save-btn" onclick="showAdminPanel('payments',document.querySelector('[onclick*=payments]'))">Payment Settings</button>
+          <button class="save-btn" onclick="showAdminPanel('shipping',document.querySelector('[onclick*=shipping]'))">+ Shipping</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-banner">
+      <div class="admin-card"><div class="admin-card-title">Ticker Banner Messages</div>
+        <div class="fga"><label>Message 1</label><input type="text" id="b1"></div>
+        <div class="fga"><label>Message 2</label><input type="text" id="b2"></div>
+        <div class="fga"><label>Message 3</label><input type="text" id="b3"></div>
+        <div class="fga"><label>Message 4</label><input type="text" id="b4"></div>
+        <button class="save-btn" onclick="saveBanner()">Save Banner</button>
+        <div class="succ" id="banner-saved">✓ Banner updated live</div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-hero">
+      <div class="admin-card"><div class="admin-card-title">Hero Section</div>
+        <div class="fga"><label>Eyebrow</label><input type="text" id="h-eye"></div>
+        <div class="fga"><label>Title Line 1</label><input type="text" id="h-t1"></div>
+        <div class="fga"><label>Title Line 2 (Gold)</label><input type="text" id="h-t2"></div>
+        <div class="fga"><label>Subtitle</label><textarea id="h-sub" rows="2" style="resize:vertical"></textarea></div>
+        <div class="fr2a"><div><label>Primary Button</label><input type="text" id="h-btn1"></div><div><label>Secondary Button</label><input type="text" id="h-btn2"></div></div>
+        <button class="save-btn" onclick="saveHero()" style="margin-top:0.75rem">Save Hero</button>
+        <div class="succ" id="hero-saved">✓ Updated</div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-footer">
+      <div class="admin-card"><div class="admin-card-title">Footer Content</div>
+        <div class="fga"><label>About Blurb</label><textarea id="f-about" rows="3" style="resize:vertical"></textarea></div>
+        <div class="fga"><label>Copyright</label><input type="text" id="f-copy"></div>
+        <button class="save-btn" onclick="saveFooter()">Save</button>
+        <div class="succ" id="footer-saved">✓ Updated</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">Policies</div>
+        <div class="fga"><label>Terms of Service</label><textarea id="p-terms" rows="4" style="resize:vertical"></textarea></div>
+        <div class="fga"><label>Shipping Policy</label><textarea id="p-shipping" rows="4" style="resize:vertical"></textarea></div>
+        <div class="fga"><label>Returns Policy</label><textarea id="p-returns" rows="4" style="resize:vertical"></textarea></div>
+        <button class="save-btn" onclick="savePolicies()">Save Policies</button>
+        <div class="succ" id="policies-saved">✓ Saved</div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-social">
+      <div class="admin-card"><div class="admin-card-title">Social & Connect Links</div>
+        <div class="fga"><label>Instagram</label><input type="text" id="soc-ig" placeholder="https://instagram.com/..."></div>
+        <div class="fga"><label>Twitter / X</label><input type="text" id="soc-tw" placeholder="https://x.com/..."></div>
+        <div class="fga"><label>Discord</label><input type="text" id="soc-dc" placeholder="https://discord.gg/..."></div>
+        <div class="fga"><label>YouTube</label><input type="text" id="soc-yt" placeholder="https://youtube.com/..."></div>
+        <div class="fga"><label>Connect Section Title</label><input type="text" id="soc-title" placeholder="Connect"></div>
+        <button class="save-btn" onclick="saveSocial()">Save</button>
+        <div class="succ" id="social-saved">✓ Saved</div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-payments">
+      <div class="admin-card"><div class="admin-card-title">PayLah! QR</div>
+        <div class="fga"><label>PayLah QR Image URL or base64</label><input type="text" id="pay-paylah-url" placeholder="https://... or data:image/..."></div>
+        <button class="save-btn" onclick="savePayLahQR()">Save</button>
+        <div class="succ" id="paylah-saved">✓ Updated</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">PayNow QR</div>
+        <div class="fga"><label>PayNow QR Image URL</label><input type="text" id="pay-paynow-url" placeholder="https://..."></div>
+        <button class="save-btn" onclick="savePayNowQR()">Save</button>
+        <div class="succ" id="paynow-saved">✓ Updated</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">PayPal.Me Link</div>
+        <div class="fga"><label>PayPal.Me URL</label><input type="text" id="pay-paypal-url" value="https://www.paypal.com/paypalme/manivinisg"></div>
+        <button class="save-btn" onclick="savePayPalLink()">Save</button>
+        <div class="succ" id="paypal-saved">✓ Updated</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">NOWPayments (Crypto)</div>
+        <div class="fga"><label>NOWPayments API Key</label><input type="text" id="pay-nowpay-key" placeholder="Your API key from nowpayments.io"></div>
+        <div class="fga"><label>Wallet Address</label><input type="text" id="pay-wallet" placeholder="Your crypto wallet address"></div>
+        <div class="fga"><label>Preferred Coin (e.g. usdttrc20)</label><input type="text" id="pay-coin" placeholder="usdttrc20"></div>
+        <button class="save-btn" onclick="saveCrypto()">Save</button>
+        <div class="succ" id="crypto-saved">✓ Saved</div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-shipping">
+      <div class="admin-card"><div class="admin-card-title">Add Shipping Option</div>
+        <div class="fr2a"><div><label>Name</label><input type="text" id="sh-name" placeholder="Singapore Tracked SmartPac"></div><div><label>Price ($)</label><input type="number" id="sh-price" placeholder="3.00" step="0.01"></div></div>
+        <div class="fga"><label>Description</label><input type="text" id="sh-desc" placeholder="Tracked via SingPost SmartPac"></div>
+        <div style="display:flex;gap:1.5rem;margin-bottom:1rem">
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sh-tracked" style="width:auto"><span style="font-size:0.75rem;color:var(--text)">Tracked</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="sh-intl" style="width:auto"><span style="font-size:0.75rem;color:var(--text)">International</span></div>
+        </div>
+        <button class="save-btn" onclick="addShippingOption()">Add</button>
+        <div class="succ" id="ship-added">✓ Added</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">All Shipping Options (<span id="ship-count">0</span>)</div><div id="ship-table-wrap"><div class="loading-full"><div class="spin"></div></div></div></div>
+    </div>
+
+    <div class="admin-panel" id="panel-products">
+      <div class="admin-card"><div class="admin-card-title">Add New Product</div>
+        <div class="fr2a"><div><label>Product Name</label><input type="text" id="np-name" placeholder="Charizard ex SAR"></div><div><label>Set Name</label><input type="text" id="np-set" placeholder="Stellar Crown"></div></div>
+        <div class="fr3">
+          <div><label>Price</label><input type="text" id="np-price" placeholder="$89"></div>
+          <div><label>Language</label><select id="np-lang"><option value="en">English</option><option value="jp">Japanese</option></select></div>
+          <div><label>Type</label><select id="np-type"><option value="all">General</option><option value="ultra">Ultra Rare</option><option value="sealed">Sealed</option></select></div>
+        </div>
+        <div class="fga"><label>Image URL (optional)</label><input type="text" id="np-img" placeholder="https://..."></div>
+        <div class="fga">
+          <label>Badge</label>
+          <div class="badge-toggle-row">
+            <button class="btoggle active" onclick="setBadge('none',this)">None</button>
+            <button class="btoggle" onclick="setBadge('new',this)">New</button>
+            <button class="btoggle" onclick="setBadge('sale',this)">Sale</button>
+            <button class="btoggle" onclick="setBadge('hot',this)">Hot</button>
+          </div>
+          <input type="hidden" id="np-badge" value="none">
+        </div>
+        <div class="fga"><label>Shipping Options</label><div id="np-ship-list" style="margin-top:6px"><div class="loading-full" style="min-height:40px"><div class="spin"></div></div></div></div>
+        <button class="save-btn" onclick="addProduct()" style="margin-top:0.5rem">Add to Store</button>
+        <div class="succ" id="prod-added">✓ Product added — live now</div>
+        <div class="errmsg" id="prod-err"></div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">All Products (<span id="prod-count">0</span>)</div>
+        <div style="overflow-x:auto"><table class="prod-table"><thead><tr><th>Name</th><th>Set</th><th>Price</th><th>Lang</th><th>Badge</th><th>Action</th></tr></thead><tbody id="prod-table-body"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-sets">
+      <div class="admin-card"><div class="admin-card-title">Add New Set</div>
+        <div class="fr2a"><div><label>Set Name</label><input type="text" id="ns-name" placeholder="Stellar Crown"></div><div><label>Language</label><select id="ns-lang"><option value="EN">English</option><option value="JP">Japanese</option></select></div></div>
+        <div class="fr2a"><div><label>Card Count</label><input type="text" id="ns-cards" placeholder="175"></div><div><label>Logo URL</label><input type="text" id="ns-img" placeholder="https://images.pokemontcg.io/sv7/logo.png"></div></div>
+        <button class="save-btn" onclick="addSet()">Add Set</button>
+        <div class="succ" id="set-added">✓ Added</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">All Sets (<span id="set-count">0</span>)</div>
+        <table class="prod-table"><thead><tr><th>Name</th><th>Lang</th><th>Cards</th><th>Action</th></tr></thead><tbody id="set-table-body"></tbody></table>
+      </div>
+    </div>
+
+    <div class="admin-panel" id="panel-orders">
+      <div class="admin-card"><div class="admin-card-title">All Orders (<span id="order-count">0</span>)</div><div id="orders-table-wrap"><div class="loading-full"><div class="spin"></div></div></div></div>
+    </div>
+
+    <div class="admin-panel" id="panel-users">
+      <div class="admin-card"><div class="admin-card-title">Registered Users (<span id="users-count">0</span>)</div><div id="users-table-wrap"><div class="loading-full"><div class="spin"></div></div></div></div>
+    </div>
+
+    <div class="admin-panel" id="panel-settings">
+      <div class="admin-card"><div class="admin-card-title">Site Settings</div>
+        <div class="fga"><label>Store Name</label><input type="text" id="s-name" placeholder="Void's PokeVault"></div>
+        <div class="fr2a"><div><label>Free Shipping Threshold ($)</label><input type="number" id="s-ship" placeholder="150"></div><div><label>Currency</label><input type="text" id="s-curr" placeholder="$"></div></div>
+        <button class="save-btn" onclick="saveSettings()">Save</button>
+        <div class="succ" id="settings-saved">✓ Saved</div>
+      </div>
+      <div class="admin-card"><div class="admin-card-title">Admin Password</div>
+        <div class="fr2a"><div><label>New Password</label><input type="password" id="new-pass" placeholder="New password"></div><div><label>Confirm</label><input type="password" id="conf-pass" placeholder="Confirm"></div></div>
+        <button class="save-btn" onclick="changePass()">Update</button>
+        <div class="succ" id="pass-saved">✓ Updated</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════ ADMIN LOGIN PAGE ═══════════════ -->
+<div class="page" id="page-admin-login">
+  <div style="max-width:400px;margin:4rem auto;padding:0 2rem">
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2.5rem">
+      <div class="modal-title">Admin Access</div>
+      <div class="modal-sub">Enter your admin password</div>
+      <div class="fg"><label>Password</label><input type="password" id="admin-pass-input" placeholder="Admin password" onkeydown="if(event.key==='Enter')checkAdminPass()"></div>
+      <div style="color:var(--red);font-size:0.72rem;margin-top:4px;display:none" id="pass-err">Incorrect password</div>
+      <button class="save-btn" style="width:100%;margin-top:1rem" onclick="checkAdminPass()">Enter Admin</button>
+      <button onclick="showPage('page-store')" style="width:100%;background:transparent;border:none;color:var(--muted);font-size:0.72rem;margin-top:0.75rem;cursor:pointer;padding:6px;font-family:'Outfit',sans-serif">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SURL='https://yibzvkafbslxpkilgggm.supabase.co';
+const SKEY='sb_publishable_6qsQcAPVTy-4opKsHSBP6A_HLQs4-J_';
+const sb=supabase.createClient(SURL,SKEY);
+
+/* ── State ── */
+let cart=[], wishlist=[], shopFilter='all', shopSearch='';
+let adminAuth=false, nrSlides=[], nrIdx=0, nrTimer=null;
+let allShipOpts=[], siteSettings={}, currentSession=null;
+let selectedShipping=null, selectedPayment='paylah';
+let allProducts=[]; /* module-level product store — key to safe cart referencing */
+
+/* ── Supabase helpers ── */
+const dbGet=async(t,q='*')=>{const{data,error}=await sb.from(t).select(q);if(error){console.error(t,error);return[];}return data||[];};
+const dbIns=async(t,row)=>{const{data,error}=await sb.from(t).insert([row]).select();if(error){console.error('insert',t,JSON.stringify(error));return null;}return data?.[0]||null;};
+const dbUpd=async(t,match,updates)=>{const{error}=await sb.from(t).update(updates).match(match);if(error)console.error('update',t,error);return!error;};
+const dbDel=async(t,match)=>{const{error}=await sb.from(t).delete().match(match);if(error)console.error('delete',t,error);};
+const setSetting=async(k,v)=>{await sb.from('site_settings').upsert({key:k,value:v},{onConflict:'key'});};
+
+/* ── Page router ── */
+function showPage(id, arg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  try{window.scrollTo(0,0);}catch(e){}
+  if(id==='page-cart') renderCartPage();
+  if(id==='page-wishlist') renderWishlistPage();
+  if(id==='page-orders') renderMyOrders();
+  if(id==='page-checkout') initCheckout();
+  if(id==='page-policy' && arg) showPolicy(arg);
+}
+function scrollSec(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function setLang(l,btn){document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+/* ── Toast ── */
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast-bar');
+  el.innerHTML=msg;el.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+/* ── Init ── */
+async function init(){
+  try{const s=JSON.parse(localStorage.getItem('vpv_sess')||'{}');if(s&&s.name)currentSession=s;}catch(e){}
+  try{wishlist=JSON.parse(localStorage.getItem('vpv_wish')||'[]');}catch(e){}
+  await loadSettings();
+  updateUserNav();updateWishBadge();
+  renderShop();renderSets();
+  loadNRHero();loadSmallCarousel();
+}
+
+/* ── Settings ── */
+async function loadSettings(){
+  const rows=await dbGet('site_settings');
+  siteSettings={};rows.forEach(r=>siteSettings[r.key]=r.value);
+  applySettings();
+}
+function applySettings(){
+  const s=siteSettings;
+  ['t1','t2','t3','t4'].forEach((id,i)=>{
+    const v=s['ticker_'+(i+1)];
+    if(v){
+      const a=document.getElementById(id),b=document.getElementById(id+'b');
+      if(a)a.textContent=v;if(b)b.textContent=v;
+    }
+  });
+  const setTxt=(id,v)=>{const el=document.getElementById(id);if(el&&v)el.textContent=v;};
+  setTxt('hero-eyebrow',s.hero_eyebrow);
+  setTxt('hero-sub',s.hero_subtitle);
+  setTxt('hero-btn1',s.hero_btn1);setTxt('hero-btn2',s.hero_btn2);
+  setTxt('footer-about',s.footer_about);setTxt('footer-copy',s.footer_copy);
+  if((s.hero_title_1||s.hero_title_2)){const t=document.getElementById('hero-title');if(t)t.innerHTML=(s.hero_title_1||'The Vault')+'<br><span class="gold-line">'+(s.hero_title_2||'Opens Here.')+'</span>';}
+  if(s.paypal_link){const el=document.getElementById('paypal-link-btn');if(el)el.href=s.paypal_link;}
+  const plImg=document.getElementById('paylah-qr-img');if(plImg&&s.paylah_qr)plImg.src=s.paylah_qr;
+  if(s.paynow_qr){const a=document.getElementById('paynow-qr-area');if(a)a.innerHTML=`<div class="qr-wrap"><img src="${s.paynow_qr}" style="width:170px;height:170px;border:1px solid var(--border);border-radius:4px;object-fit:contain"><div class="qr-label">Scan to pay via PayNow</div></div>`;}
+  buildSocialFooter();
+}
+function buildSocialFooter(){
+  const s=siteSettings,title=document.getElementById('footer-connect-title'),list=document.getElementById('footer-social-list');
+  if(s['soc-title']&&title)title.textContent=s['soc-title'];
+  const links=[{key:'social_instagram',label:'Instagram'},{key:'social_twitter',label:'Twitter / X'},{key:'social_discord',label:'Discord'},{key:'social_youtube',label:'YouTube'}];
+  const items=links.filter(l=>s[l.key]).map(l=>`<li><a href="${s[l.key]}" target="_blank">${l.label}</a></li>`);
+  if(list&&items.length)list.innerHTML=items.join('');
+}
+function showPolicy(type){
+  const titles={terms:'Terms of Service',shipping:'Shipping Policy',returns:'Returns Policy'};
+  const keys={terms:'footer_terms',shipping:'footer_shipping_policy',returns:'footer_returns'};
+  const titleEl=document.getElementById('policy-title'),bodyEl=document.getElementById('policy-body');
+  if(titleEl)titleEl.textContent=titles[type]||type;
+  if(bodyEl)bodyEl.textContent=siteSettings[keys[type]]||'Policy not set yet.';
+}
+
+/* ── Auth ── */
+function switchAuthTab(tab,btn){
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  document.getElementById('auth-'+tab).classList.add('active');
+  if(btn)btn.classList.add('active');
+  else document.querySelectorAll('.modal-tab')[tab==='login'?0:1].classList.add('active');
+}
+async function doLogin(){
+  const email=document.getElementById('li-email').value.trim();
+  const pass=document.getElementById('li-pass').value;
+  const{data}=await sb.from('users').select('*').eq('email',email).eq('password',pass).single();
+  if(!data){document.getElementById('li-err').classList.add('show');return;}
+  document.getElementById('li-err').classList.remove('show');
+  currentSession={id:data.id,email:data.email,name:data.name};
+  localStorage.setItem('vpv_sess',JSON.stringify(currentSession));
+  updateUserNav();showPage('page-store');
+  toast('Welcome back, <span class="t-gold">'+data.name.split(' ')[0]+'</span> ✦');
+}
+async function doRegister(){
+  const fname=document.getElementById('reg-fname').value.trim();
+  const lname=document.getElementById('reg-lname').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value;
+  const errEl=document.getElementById('reg-err');errEl.classList.remove('show');
+  if(!fname||!email||!pass){errEl.textContent='Please fill all fields.';errEl.classList.add('show');return;}
+  if(pass.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.classList.add('show');return;}
+  const{data:ex}=await sb.from('users').select('id').eq('email',email).single();
+  if(ex){errEl.textContent='Email already registered.';errEl.classList.add('show');return;}
+  const user=await dbIns('users',{name:fname+' '+lname,email,password:pass});
+  if(!user){errEl.textContent='Error. Try again.';errEl.classList.add('show');return;}
+  currentSession={id:user.id,email:user.email,name:user.name};
+  localStorage.setItem('vpv_sess',JSON.stringify(currentSession));
+  document.getElementById('reg-ok').classList.add('show');
+  setTimeout(()=>{updateUserNav();showPage('page-store');toast('Welcome to <span class="t-gold">Void\'s PokeVault</span> ✦');},1200);
+}
+function signOut(){currentSession=null;localStorage.removeItem('vpv_sess');updateUserNav();closeUserMenu();toast('Signed out');}
+function updateUserNav(){
+  const authBtn=document.getElementById('auth-btn'),avatarEl=document.getElementById('user-avatar');
+  if(currentSession?.name){
+    authBtn.style.display='none';avatarEl.style.display='flex';
+    avatarEl.textContent=(currentSession.name||'U').split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+    const dn=document.getElementById('dd-name'),de=document.getElementById('dd-email');
+    if(dn)dn.textContent=currentSession.name;if(de)de.textContent=currentSession.email;
+  }else{authBtn.style.display='';avatarEl.style.display='none';}
+}
+function toggleUserMenu(){document.getElementById('user-dropdown').classList.toggle('open');}
+function closeUserMenu(){document.getElementById('user-dropdown').classList.remove('open');}
+async function renderMyOrders(){
+  const el=document.getElementById('my-orders-list');
+  if(!currentSession){el.innerHTML='<p style="color:var(--muted)">Please <span style="color:var(--gold2);cursor:pointer" onclick="showPage(\'page-auth\')">sign in</span> to view orders.</p>';return;}
+  const orders=await dbGet('orders');
+  const mine=orders.filter(o=>o.email===currentSession.email);
+  if(!mine.length){el.innerHTML='<div style="border:1px dashed var(--border);border-radius:4px;padding:3rem;text-align:center;color:var(--subtle)">No orders yet. Start shopping!</div>';return;}
+  el.innerHTML=mine.map(o=>`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1.25rem;margin-bottom:1rem"><div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold2)">${o.order_ref}</span><span class="order-status ${o.status==='fulfilled'?'st-fulfilled':'st-pending'}">${o.status}</span></div><div style="font-size:0.78rem;color:var(--muted)">${new Date(o.created_at).toLocaleDateString()} · ${(o.items||[]).length} item(s) · via ${o.payment_method||'—'}</div><div style="font-family:'Cinzel',serif;color:var(--gold2);margin-top:4px">$${parseFloat(o.total||0).toFixed(2)}</div></div>`).join('');
+}
+
+/* ── Wishlist ── */
+function isWished(id){return wishlist.some(w=>w.id===id);}
+function toggleWish(idx){
+  const p=allProducts[idx];if(!p)return;
+  const i=wishlist.findIndex(w=>w.id===p.id);
+  if(i>=0){wishlist.splice(i,1);toast('Removed from wishlist');}
+  else{wishlist.push(p);toast('<span class="t-gold">'+p.name+'</span> saved to wishlist ♡');}
+  localStorage.setItem('vpv_wish',JSON.stringify(wishlist));
+  updateWishBadge();renderShop();
+}
+function updateWishBadge(){
+  const el=document.getElementById('wish-count');
+  if(el)el.textContent=wishlist.length>0?'('+wishlist.length+')':'';
+}
+function renderWishlistPage(){
+  const el=document.getElementById('wish-page-contents');
+  if(!wishlist.length){el.innerHTML='<div style="border:1px dashed var(--border);border-radius:4px;padding:4rem;text-align:center;color:var(--subtle)">Your wishlist is empty.<br><span style="font-size:0.72rem;display:block;margin-top:0.5rem">Click ♡ on any card to save it for later.</span></div>';return;}
+  el.innerHTML=wishlist.map((p,i)=>`<div class="wish-item"><div class="wish-item-info"><div class="wish-item-name">${p.name}</div><div class="wish-item-sub">${p.set_name||''} · ${(p.lang||'en').toUpperCase()}</div></div><span class="wish-item-price">${p.price}</span><button class="wish-add" onclick="addToCartFromWish(${i})">Add to Cart</button><button class="wish-rm" onclick="removeFromWish(${i})">✕</button></div>`).join('');
+}
+function addToCartFromWish(i){
+  const p=wishlist[i];if(!p)return;
+  addToCart(p);
+}
+function removeFromWish(i){wishlist.splice(i,1);localStorage.setItem('vpv_wish',JSON.stringify(wishlist));updateWishBadge();renderWishlistPage();}
+
+/* ── Cart ── SAFE: all cart actions use the p object directly, never inline JSON ── */
+function addToCart(p){
+  if(!p||!p.id){toast('Error: could not add product');return;}
+  const ex=cart.find(c=>c.id===p.id);
+  if(ex){ex.qty++;}else{cart.push({...p,qty:1});}
+  updateCartBtn();
+  toast('<span class="t-gold">'+p.name+'</span> added to cart ✦');
+}
+/* Called from shop grid buttons — idx references allProducts[] */
+function cartAdd(idx){
+  const p=allProducts[idx];
+  if(!p){toast('Product not found — try refreshing');return;}
+  addToCart(p);
+}
+function changeQty(i,delta){
+  if(!cart[i])return;
+  cart[i].qty+=delta;
+  if(cart[i].qty<=0)cart.splice(i,1);
+  updateCartBtn();renderCartPage();
+}
+function removeFromCart(i){cart.splice(i,1);updateCartBtn();renderCartPage();}
+function updateCartBtn(){
+  const n=cart.reduce((a,c)=>a+c.qty,0);
+  const el=document.getElementById('cart-nav-btn');
+  if(el)el.textContent='Cart ('+n+')';
+}
+function getSubtotal(){return cart.reduce((a,c)=>{const n=parseFloat((c.price||'0').replace(/[^0-9.]/g,''))||0;return a+n*c.qty;},0);}
+function renderCartPage(){
+  const el=document.getElementById('cart-page-contents');if(!el)return;
+  if(!cart.length){
+    el.innerHTML='<div class="empty-cart">Your cart is empty.<br><span style="font-size:0.72rem;display:block;margin-top:0.5rem">Head back to the shop and find something rare.</span></div><button onclick="showPage(\'page-store\')" class="btn-outline" style="margin:1.5rem auto;display:block">← Browse the Store</button>';
+    return;
+  }
+  const sub=getSubtotal();
+  el.innerHTML=cart.map((c,i)=>`<div class="cart-item"><div class="cart-item-thumb">${c.img?`<img src="${c.img}" loading="lazy" onerror="this.style.display='none'">`:`<div class="cart-item-ph">${(c.name||'?').charAt(0)}</div>`}</div><div style="flex:1"><div class="cart-item-name">${c.name}</div><div class="cart-item-sub">${c.set_name||''} · ${(c.lang||'en').toUpperCase()}</div><div class="cart-item-price">${c.price}</div><div class="qty-row"><button class="qty-btn" onclick="changeQty(${i},-1)">−</button><span class="qty-n">${c.qty}</span><button class="qty-btn" onclick="changeQty(${i},1)">+</button><button class="rm-btn" onclick="removeFromCart(${i})">Remove</button></div></div></div>`).join('')
+  +`<div class="cart-total-row"><span style="font-size:0.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em">Subtotal</span><span class="cart-total-val">$${sub.toFixed(2)}</span></div><button class="checkout-btn-full" onclick="showPage('page-checkout')">Proceed to Checkout →</button>`;
+}
+function resetCart(){cart=[];updateCartBtn();selectedShipping=null;selectedPayment='paylah';}
+
+/* ── Product detail page ── */
+function openProduct(idx){
+  const p=allProducts[idx];if(!p)return;
+  let ships=[];
+  try{const s=typeof p.shipping_options==='string'?JSON.parse(p.shipping_options):p.shipping_options;if(Array.isArray(s))ships=s;}catch(e){}
+  const el=document.getElementById('product-detail-contents');
+  el.innerHTML=`<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:6px;overflow:hidden">
+    <div class="pv-modal-img">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:`<div class="pv-modal-ph">${(p.name||'?').charAt(0)}</div>`}</div>
+    <div class="pv-modal-body">
+      <div class="pv-modal-lang">${p.lang==='jp'?'⬡ Japanese':'⬡ English'}</div>
+      <div class="pv-modal-name">${p.name}</div>
+      <div class="pv-modal-set">${p.set_name||''}</div>
+      <div class="pv-modal-price">${p.price}</div>
+      <div class="pv-modal-actions">
+        <button class="pv-add-btn" onclick="cartAdd(${idx});showPage('page-cart')">Add to Cart</button>
+        <button class="pv-wish-btn" onclick="toggleWish(${idx});this.textContent=isWished(allProducts[${idx}]?.id)?'♥ Wishlisted':'♡ Wishlist'">${isWished(p.id)?'♥ Wishlisted':'♡ Wishlist'}</button>
+      </div>
+      ${ships.length?`<div class="prod-modal-ship" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)"><div style="font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem">Shipping Options</div>${ships.map(s=>`<span class="ship-tag">📦 ${s.name} — $${parseFloat(s.price).toFixed(2)}</span>`).join('')}</div>`:''}
+    </div>
+  </div>`;
+  document.getElementById('back-to-shop-btn').onclick=()=>{showPage('page-store');setTimeout(()=>scrollSec('shop-sec'),50);};
+  showPage('page-product');
+}
+
+/* ── Shop ── */
+function filterShop(type,btn){shopFilter=type;document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderShop();}
+function searchShop(q){shopSearch=q.toLowerCase();renderShop();}
+function setBadge(val,btn){document.getElementById('np-badge').value=val;document.querySelectorAll('.btoggle').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+
+async function renderShop(){
+  const grid=document.getElementById('shop-grid');if(!grid)return;
+  grid.innerHTML='<div class="loading-full"><div class="spin"></div></div>';
+  allProducts=await dbGet('products','*');
+  let filtered=allProducts;
+  if(shopFilter!=='all')filtered=filtered.filter(p=>p.type===shopFilter||p.lang===shopFilter);
+  if(shopSearch)filtered=filtered.filter(p=>(p.name||'').toLowerCase().includes(shopSearch)||(p.set_name||'').toLowerCase().includes(shopSearch));
+  const cnt=allProducts.length;
+  const s=document.getElementById('stat-stock');if(s)s.textContent=cnt>0?cnt+'+':'0';
+  const vm=document.getElementById('vm-count');if(vm)vm.textContent=cnt>0?cnt+'+':'0';
+  if(!filtered.length){grid.innerHTML='<div class="empty-shop"><p style="font-size:1.5rem;color:var(--border2);margin-bottom:0.75rem">◈</p><p>'+(shopSearch?'No results for "'+shopSearch+'"':'No products yet.')+'</p></div>';return;}
+  grid.innerHTML=filtered.map(p=>{
+    const idx=allProducts.indexOf(p);
+    const wished=isWished(p.id);
+    const badge=p.badge&&p.badge!=='none'?`<div class="p-badge ${p.badge==='sale'?'badge-sale':p.badge==='hot'?'badge-hot':'badge-new'}">${p.badge==='sale'?'SALE':p.badge==='hot'?'HOT':'NEW'}</div>`:'';
+    return `<div class="p-card">
+      <div class="p-img" onclick="openProduct(${idx})">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`:`<div class="p-ph">${(p.name||'?').charAt(0)}</div>`}${badge}</div>
+      <div class="p-info">
+        <div class="p-lang">${p.lang==='jp'?'⬡ Japanese':'⬡ English'}</div>
+        <div class="p-name" onclick="openProduct(${idx})">${p.name}</div>
+        <div class="p-set">${p.set_name||''}</div>
+        <div class="p-footer">
+          <span class="p-price">${p.price}</span>
+          <button class="wish-btn${wished?' on':''}" onclick="toggleWish(${idx})">${wished?'♥':'♡'}</button>
+          <button class="add-btn" onclick="cartAdd(${idx})">Add to Cart</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function renderSets(){
+  const grid=document.getElementById('sets-grid');if(!grid)return;
+  grid.innerHTML='<div class="loading-full"><div class="spin"></div></div>';
+  const sets=await dbGet('sets');
+  if(!sets.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--subtle);font-size:0.82rem;border:1px dashed var(--border);border-radius:4px">No sets yet. Add from <span style="color:var(--gold2);cursor:pointer" onclick="openAdmin()">Admin Panel</span></div>';return;}
+  grid.innerHTML=sets.map(s=>`<div class="set-card"><div class="set-img">${s.img?`<img src="${s.img}" alt="${s.name}" loading="lazy">`:'<div style="color:var(--subtle);font-size:2rem;font-family:Cinzel,serif">◈</div>'}</div><div class="set-body"><div class="set-lang-tag">${s.lang==='JP'?'Japanese':'English'}</div><div class="set-name">${s.name}</div><div class="set-meta">${s.cards||'?'} cards</div></div></div>`).join('');
+}
+
+/* ── Carousels ── */
+const NR_SETS=[{id:'sv8pt5',name:'Prismatic Evolutions',series:'Scarlet & Violet',lang:'EN',year:'2025'},{id:'sv8',name:'Surging Sparks',series:'Scarlet & Violet',lang:'EN',year:'2024'},{id:'sv7',name:'Stellar Crown',series:'Scarlet & Violet',lang:'EN',year:'2024'},{id:'sv6a',name:'Night Wanderer',series:'Scarlet & Violet',lang:'JP',year:'2024'},{id:'sv6',name:'Mask of Change',series:'Scarlet & Violet',lang:'EN',year:'2024'},{id:'sv5',name:'Temporal Forces',series:'Scarlet & Violet',lang:'EN',year:'2024'}];
+async function loadNRHero(){
+  const hero=document.getElementById('nr-hero');
+  const loaded=[];
+  for(const s of NR_SETS){
+    try{const r=await fetch(`https://api.pokemontcg.io/v2/sets/${s.id}`);if(!r.ok)throw 0;const d=await r.json();loaded.push({...s,logo:d.data?.images?.logo||'',total:d.data?.total||'?'});}
+    catch{loaded.push({...s,logo:'',total:'?'});}
+  }
+  nrSlides=loaded;
+  hero.innerHTML=loaded.map((s,i)=>`<div class="nr-slide${i===0?' active':''}" id="nrs-${i}"><div class="nr-slide-img">${s.logo?`<img src="${s.logo}" alt="${s.name}">`:`<div style="font-family:'Cinzel',serif;font-size:3rem;color:rgba(201,168,76,0.15);font-weight:900">${s.name.charAt(0)}</div>`}</div><div class="nr-slide-info"><div class="nr-eye">New Release · ${s.year}</div><div class="nr-name">${s.name}</div><div class="nr-meta">${s.series} · ${s.total} Cards</div><div class="nr-tag">${s.lang==='JP'?'Japanese Import':'English'}</div><div class="nr-dots-row">${loaded.map((_,j)=>`<div class="nr-dot${j===i?' active':''}" onclick="goNR(${j})"></div>`).join('')}</div></div></div>`).join('')+`<div class="nr-arrows"><button class="nr-arr" onclick="prevNR()">‹</button><button class="nr-arr" onclick="nextNR()">›</button></div>`;
+  startNRTimer();
+}
+function goNR(idx){document.querySelectorAll('.nr-slide').forEach((s,i)=>s.classList.toggle('active',i===idx));document.querySelectorAll('.nr-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));nrIdx=idx;startNRTimer();}
+function nextNR(){goNR((nrIdx+1)%nrSlides.length);}function prevNR(){goNR((nrIdx-1+nrSlides.length)%nrSlides.length);}
+function startNRTimer(){if(nrTimer)clearInterval(nrTimer);nrTimer=setInterval(nextNR,5000);}
+async function loadSmallCarousel(){
+  const track=document.getElementById('c-track');
+  const names=['pikachu','charizard','mewtwo','umbreon','eevee','rayquaza','lucario','gardevoir','togekiss','sylveon','dragonite','gengar','snorlax','mew'];
+  const cards=[];
+  for(let i=0;i<names.length;i++){
+    try{const r=await fetch('https://pokeapi.co/api/v2/pokemon/'+names[i]);const d=await r.json();cards.push({name:names[i],img:d.sprites?.other?.['official-artwork']?.front_default||'',lang:i%4===3?'JP':'EN'});}
+    catch{cards.push({name:names[i],img:'',lang:'EN'});}
+  }
+  const all=[...cards,...cards];
+  track.innerHTML=all.map(c=>`<div class="c-card">${c.lang==='JP'?'<div class="jp-badge">JP</div>':''}${c.img?`<img src="${c.img}" alt="${c.name}" loading="lazy">`:`<div style="width:140px;height:195px;background:#0d0d0d;display:flex;align-items:center;justify-content:center;color:rgba(201,168,76,0.15);font-family:Cinzel,serif;font-size:2rem">◈</div>`}<div class="c-card-lbl">${c.name.charAt(0).toUpperCase()+c.name.slice(1)}</div></div>`).join('');
+}
+
+/* ── Checkout ── */
+async function initCheckout(){
+  if(currentSession){
+    const parts=(currentSession.name||'').split(' ');
+    const f=document.getElementById('co-fname'),l=document.getElementById('co-lname'),e=document.getElementById('co-email');
+    if(f)f.value=parts[0]||'';if(l)l.value=parts[1]||'';if(e)e.value=currentSession.email||'';
+  }
+  renderCheckoutSummary();
+  await loadCheckoutShipping();
+}
+async function loadCheckoutShipping(){
+  const el=document.getElementById('co-shipping-options');if(!el)return;
+  allShipOpts=await dbGet('shipping_options');
+  const active=allShipOpts.filter(s=>s.active);
+  if(!active.length){el.innerHTML='<p style="font-size:0.78rem;color:var(--muted)">No shipping options available.</p>';return;}
+  el.innerHTML=active.map((s,i)=>`<div class="ship-opt${i===0?' selected':''}" id="ship-opt-${s.id}" onclick="selectShipping('${s.id}',${s.price})"><span class="ship-opt-price">$${parseFloat(s.price).toFixed(2)}</span><div class="ship-opt-name">${s.name}${s.tracked?' <span style="font-size:0.58rem;color:var(--green);border:1px solid rgba(82,192,122,0.3);padding:1px 6px;border-radius:2px;margin-left:6px">TRACKED</span>':''}</div><div class="ship-opt-desc">${s.description||''}</div></div>`).join('');
+  if(active[0])selectShipping(active[0].id,active[0].price);
+}
+function selectShipping(id,price){
+  selectedShipping=allShipOpts.find(s=>s.id===id);
+  document.querySelectorAll('.ship-opt').forEach(el=>el.classList.remove('selected'));
+  const el=document.getElementById('ship-opt-'+id);if(el)el.classList.add('selected');
+  renderCheckoutSummary();
+}
+function selectPayment(method){
+  selectedPayment=method;
+  document.querySelectorAll('.pay-method').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.pay-detail').forEach(el=>el.classList.remove('show'));
+  const btn=document.getElementById('pay-'+method);if(btn)btn.classList.add('selected');
+  const detail=document.getElementById('pay-detail-'+method);if(detail)detail.classList.add('show');
+}
+function renderCheckoutSummary(){
+  const sub=getSubtotal(),shipCost=selectedShipping?parseFloat(selectedShipping.price):0,total=sub+shipCost;
+  const ci=document.getElementById('co-items');
+  if(ci)ci.innerHTML=cart.map(c=>`<div class="order-item-r"><span style="color:var(--text)">${c.name} ×${c.qty}</span><span style="color:var(--gold2);font-family:'Cinzel',serif">${c.price}</span></div>`).join('');
+  const sub_el=document.getElementById('co-sub');if(sub_el)sub_el.textContent='$'+sub.toFixed(2);
+  const ship_el=document.getElementById('co-ship-display');if(ship_el)ship_el.textContent=selectedShipping?('$'+shipCost.toFixed(2)+' — '+selectedShipping.name):'—';
+  const tot_el=document.getElementById('co-total');if(tot_el)tot_el.textContent='$'+total.toFixed(2);
+}
+async function placeOrder(){
+  const email=document.getElementById('co-email').value,fname=document.getElementById('co-fname').value;
+  const lname=document.getElementById('co-lname').value,addr=document.getElementById('co-addr').value;
+  if(!email||!fname||!addr){alert('Please fill in all required fields.');return;}
+  if(!selectedShipping){alert('Please select a shipping method.');return;}
+  const sub=getSubtotal(),shipCost=parseFloat(selectedShipping?.price||0),total=sub+shipCost;
+  const orderRef='VPV-'+Date.now().toString().slice(-7);
+  const order={order_ref:orderRef,customer_name:fname+' '+lname,email,address:addr+', '+(document.getElementById('co-city').value||''),items:cart,shipping_choice:selectedShipping,payment_method:selectedPayment,total:total.toFixed(2),status:'pending'};
+  const result=await dbIns('orders',order);
+  if(!result){alert('Error placing order. Please try again.');return;}
+  buildPaymentInstructions(orderRef,total);
+  const cd=document.getElementById('confirm-details');
+  if(cd)cd.innerHTML=`<div class="confirm-row"><span class="confirm-lbl">Order ID</span><span class="confirm-val">${orderRef}</span></div><div class="confirm-row"><span class="confirm-lbl">Name</span><span class="confirm-val">${fname} ${lname}</span></div><div class="confirm-row"><span class="confirm-lbl">Email</span><span class="confirm-val">${email}</span></div><div class="confirm-row"><span class="confirm-lbl">Shipping</span><span class="confirm-val">${selectedShipping?.name||'—'}</span></div><div class="confirm-row"><span class="confirm-lbl">Payment via</span><span class="confirm-val" style="text-transform:capitalize">${selectedPayment}</span></div><div class="confirm-row"><span class="confirm-lbl">Total</span><span class="confirm-val" style="color:var(--gold2);font-family:'Cinzel',serif">$${total.toFixed(2)}</span></div><div class="confirm-row"><span class="confirm-lbl">Status</span><span class="confirm-val" style="color:#e8b84b">Awaiting Payment</span></div>`;
+  showPage('page-confirm');
+}
+function buildPaymentInstructions(ref,total){
+  const box=document.getElementById('pay-instructions-box');if(!box)return;
+  box.style.display='block';
+  const paypal=siteSettings.paypal_link||'https://www.paypal.com/paypalme/manivinisg';
+  const wallet=siteSettings.wallet_address||'';
+  const instructions={
+    paylah:`<h3>PayLah! Instructions</h3><p>1. Open DBS PayLah and scan the QR shown at checkout.</p><p>2. Send <strong style="color:var(--gold2)">$${total.toFixed(2)} SGD</strong>.</p><p>3. Include Order ID <strong style="color:var(--gold2)">${ref}</strong> in the note.</p>`,
+    paynow:`<h3>PayNow Instructions</h3><p>1. Open your banking app and scan the PayNow QR.</p><p>2. Send <strong style="color:var(--gold2)">$${total.toFixed(2)} SGD</strong>.</p><p>3. Reference: <strong style="color:var(--gold2)">${ref}</strong></p>`,
+    paypal:`<h3>PayPal Instructions</h3><p>Send <strong style="color:var(--gold2)">$${total.toFixed(2)} SGD</strong> and include <strong style="color:var(--gold2)">${ref}</strong> in the note.</p><a class="paypal-link" href="${paypal}" target="_blank" style="display:inline-flex;margin-top:0.5rem">Pay $${total.toFixed(2)} via PayPal →</a>`,
+    crypto:`<h3>Crypto Instructions</h3>${wallet?`<p>Send equivalent to:</p><div style="font-family:monospace;font-size:0.72rem;color:var(--gold2);background:var(--bg3);padding:8px 10px;border-radius:3px;border:1px solid var(--border);word-break:break-all;margin:4px 0">${wallet}</div>`:'<p>Contact us for crypto wallet details.</p>'}`
+  };
+  box.innerHTML=instructions[selectedPayment]||instructions.paylah;
+}
+
+/* ── Admin ── */
+function openAdmin(){
+  if(adminAuth){showPage('page-admin');loadAdminData();return;}
+  showPage('page-admin-login');
+  document.getElementById('admin-pass-input').value='';
+  document.getElementById('pass-err').style.display='none';
+  setTimeout(()=>document.getElementById('admin-pass-input').focus(),100);
+}
+function checkAdminPass(){
+  const val=document.getElementById('admin-pass-input').value;
+  const savedPass=siteSettings.admin_password||'void2024';
+  if(val===savedPass){adminAuth=true;showPage('page-admin');loadAdminData();}
+  else{document.getElementById('pass-err').style.display='block';}
+}
+function showAdminPanel(name,el){
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',banner:'Ticker Banner',hero:'Hero Section',footer:'Footer & Policies',social:'Social & Links',products:'Products',sets:'Sets',shipping:'Shipping Options',payments:'Payment Settings',orders:'Orders',users:'Users',settings:'Site Settings'};
+  const t=document.getElementById('admin-page-title');if(t)t.textContent=titles[name]||name;
+  if(name==='products')loadShipForProd();
+  if(name==='shipping')loadAdminShipping();
+  if(name==='payments')prefillPaymentSettings();
+}
+async function loadAdminData(){
+  updateDashboard();prefillAdminForms();
+  loadAdminShipping();renderAdminProducts();renderAdminSets();renderAdminOrders();renderAdminUsers();
+}
+async function prefillAdminForms(){
+  await loadSettings();
+  const s=siteSettings;
+  const sv=(id,v)=>{const el=document.getElementById(id);if(el&&v!==undefined)el.value=v;};
+  sv('b1',s.ticker_1);sv('b2',s.ticker_2);sv('b3',s.ticker_3);sv('b4',s.ticker_4);
+  sv('h-eye',s.hero_eyebrow);sv('h-t1',s.hero_title_1);sv('h-t2',s.hero_title_2);sv('h-sub',s.hero_subtitle);sv('h-btn1',s.hero_btn1);sv('h-btn2',s.hero_btn2);
+  sv('f-about',s.footer_about);sv('f-copy',s.footer_copy);
+  sv('p-terms',s.footer_terms);sv('p-shipping',s.footer_shipping_policy);sv('p-returns',s.footer_returns);
+  sv('soc-ig',s.social_instagram);sv('soc-tw',s.social_twitter);sv('soc-dc',s.social_discord);sv('soc-yt',s.social_youtube);sv('soc-title',s['soc-title']);
+  sv('s-name',s.store_name);sv('s-ship',s.shipping_threshold);sv('s-curr',s.currency);
+}
+function prefillPaymentSettings(){
+  const s=siteSettings,sv=(id,v)=>{const el=document.getElementById(id);if(el&&v!==undefined)el.value=v;};
+  sv('pay-paylah-url',s.paylah_qr||'');sv('pay-paynow-url',s.paynow_qr||'');sv('pay-paypal-url',s.paypal_link||'https://www.paypal.com/paypalme/manivinisg');
+  sv('pay-nowpay-key',s.nowpay_key||'');sv('pay-wallet',s.wallet_address||'');sv('pay-coin',s.preferred_coin||'usdttrc20');
+}
+async function updateDashboard(){
+  const[prods,orders,users]=await Promise.all([dbGet('products','id'),dbGet('orders','id,total,status,order_ref,customer_name,created_at'),dbGet('users','id')]);
+  const rev=orders.reduce((a,o)=>a+parseFloat(o.total||0),0);
+  const sv=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  sv('m-prods',prods.length);sv('m-orders',orders.length);sv('m-rev','$'+rev.toFixed(0));sv('m-users',users.length);
+  const el=document.getElementById('dash-orders');if(!el)return;
+  if(!orders.length){el.innerHTML='<p style="font-size:0.8rem;color:var(--muted)">No orders yet.</p>';return;}
+  el.innerHTML=`<table class="prod-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>${orders.slice(0,5).map(o=>`<tr><td style="font-family:'Cinzel',serif;color:var(--gold2);font-size:0.72rem">${o.order_ref}</td><td>${o.customer_name||'—'}</td><td class="tbl-price">$${parseFloat(o.total||0).toFixed(2)}</td><td style="color:var(--muted);font-size:0.7rem;text-transform:capitalize">${o.payment_method||'—'}</td><td><span class="order-status ${o.status==='fulfilled'?'st-fulfilled':'st-pending'}">${o.status}</span></td></tr>`).join('')}</tbody></table>`;
+}
+/* Admin save helpers */
+const flashMsg=id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3000);};
+async function saveBanner(){await Promise.all([1,2,3,4].map(i=>setSetting('ticker_'+i,document.getElementById('b'+i).value)));await loadSettings();flashMsg('banner-saved');}
+async function saveHero(){const f={hero_eyebrow:'h-eye',hero_title_1:'h-t1',hero_title_2:'h-t2',hero_subtitle:'h-sub',hero_btn1:'h-btn1',hero_btn2:'h-btn2'};await Promise.all(Object.entries(f).map(([k,id])=>setSetting(k,document.getElementById(id).value)));await loadSettings();flashMsg('hero-saved');}
+async function saveFooter(){await Promise.all([setSetting('footer_about',document.getElementById('f-about').value),setSetting('footer_copy',document.getElementById('f-copy').value)]);await loadSettings();flashMsg('footer-saved');}
+async function savePolicies(){await Promise.all([setSetting('footer_terms',document.getElementById('p-terms').value),setSetting('footer_shipping_policy',document.getElementById('p-shipping').value),setSetting('footer_returns',document.getElementById('p-returns').value)]);await loadSettings();flashMsg('policies-saved');}
+async function saveSocial(){await Promise.all([setSetting('social_instagram',document.getElementById('soc-ig').value),setSetting('social_twitter',document.getElementById('soc-tw').value),setSetting('social_discord',document.getElementById('soc-dc').value),setSetting('social_youtube',document.getElementById('soc-yt').value),setSetting('soc-title',document.getElementById('soc-title').value)]);await loadSettings();flashMsg('social-saved');}
+async function saveSettings(){await Promise.all([setSetting('store_name',document.getElementById('s-name').value),setSetting('shipping_threshold',document.getElementById('s-ship').value),setSetting('currency',document.getElementById('s-curr').value)]);await loadSettings();flashMsg('settings-saved');}
+async function changePass(){const np=document.getElementById('new-pass').value,cp=document.getElementById('conf-pass').value;if(!np){alert('Enter a password.');return;}if(np!==cp){alert('No match.');return;}await setSetting('admin_password',np);await loadSettings();document.getElementById('new-pass').value='';document.getElementById('conf-pass').value='';flashMsg('pass-saved');}
+async function savePayLahQR(){const url=document.getElementById('pay-paylah-url').value.trim();await setSetting('paylah_qr',url);const img=document.getElementById('paylah-qr-img');if(img)img.src=url;await loadSettings();flashMsg('paylah-saved');}
+async function savePayNowQR(){const url=document.getElementById('pay-paynow-url').value.trim();await setSetting('paynow_qr',url);await loadSettings();applySettings();flashMsg('paynow-saved');}
+async function savePayPalLink(){const url=document.getElementById('pay-paypal-url').value.trim();await setSetting('paypal_link',url);const el=document.getElementById('paypal-link-btn');if(el)el.href=url;await loadSettings();flashMsg('paypal-saved');}
+async function saveCrypto(){await Promise.all([setSetting('nowpay_key',document.getElementById('pay-nowpay-key').value.trim()),setSetting('wallet_address',document.getElementById('pay-wallet').value.trim()),setSetting('preferred_coin',document.getElementById('pay-coin').value.trim())]);await loadSettings();flashMsg('crypto-saved');}
+async function loadAdminShipping(){
+  allShipOpts=await dbGet('shipping_options');
+  const cnt=document.getElementById('ship-count');if(cnt)cnt.textContent=allShipOpts.length;
+  const wrap=document.getElementById('ship-table-wrap');if(!wrap)return;
+  if(!allShipOpts.length){wrap.innerHTML='<p style="font-size:0.8rem;color:var(--muted)">No options yet.</p>';return;}
+  wrap.innerHTML=`<table class="prod-table"><thead><tr><th>Name</th><th>Price</th><th>Tracked</th><th>Intl</th><th>Active</th><th>Action</th></tr></thead><tbody>${allShipOpts.map(s=>`<tr><td>${s.name}<br><span style="font-size:0.65rem;color:var(--muted)">${s.description||''}</span></td><td class="tbl-price">$${parseFloat(s.price).toFixed(2)}</td><td style="color:${s.tracked?'var(--green)':'var(--subtle)'}">${s.tracked?'Yes':'No'}</td><td style="color:${s.international?'var(--blue)':'var(--subtle)'}">${s.international?'Yes':'No'}</td><td><button class="edit-btn" onclick="toggleShipActive('${s.id}',${!s.active})">${s.active?'Active':'Inactive'}</button></td><td><button class="del-btn" onclick="deleteShipping('${s.id}')">Delete</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function addShippingOption(){
+  const name=document.getElementById('sh-name').value.trim(),price=document.getElementById('sh-price').value;
+  const desc=document.getElementById('sh-desc').value.trim(),tracked=document.getElementById('sh-tracked').checked,intl=document.getElementById('sh-intl').checked;
+  if(!name||!price){alert('Name and price required.');return;}
+  await dbIns('shipping_options',{name,price:parseFloat(price),description:desc,tracked,international:intl,active:true});
+  document.getElementById('sh-name').value='';document.getElementById('sh-price').value='';document.getElementById('sh-desc').value='';
+  document.getElementById('sh-tracked').checked=false;document.getElementById('sh-intl').checked=false;
+  await loadAdminShipping();flashMsg('ship-added');
+}
+async function deleteShipping(id){await dbDel('shipping_options',{id});await loadAdminShipping();}
+async function toggleShipActive(id,active){await dbUpd('shipping_options',{id},{active});await loadAdminShipping();}
+async function loadShipForProd(){
+  allShipOpts=await dbGet('shipping_options');
+  const list=document.getElementById('np-ship-list');if(!list)return;
+  if(!allShipOpts.length){list.innerHTML='<p style="font-size:0.75rem;color:var(--muted)">No shipping options yet.</p>';return;}
+  list.innerHTML=allShipOpts.map(s=>`<div class="ship-check-item"><input type="checkbox" id="shp-${s.id}" value="${s.id}" checked style="width:auto;cursor:pointer"><label for="shp-${s.id}" class="ship-check-label">${s.name}</label><span class="ship-check-price">$${parseFloat(s.price).toFixed(2)}</span></div>`).join('');
+}
+async function addProduct(){
+  const name=document.getElementById('np-name').value.trim();
+  const setN=document.getElementById('np-set').value.trim();
+  const price=document.getElementById('np-price').value.trim();
+  const lang=document.getElementById('np-lang').value;
+  const type=document.getElementById('np-type').value;
+  const img=document.getElementById('np-img').value.trim();
+  const badge=document.getElementById('np-badge').value;
+  const errEl=document.getElementById('prod-err');errEl.classList.remove('show');
+  if(!name||!price){errEl.textContent='Name and price are required.';errEl.classList.add('show');return;}
+  const checkedIds=[...document.querySelectorAll('#np-ship-list input:checked')].map(c=>c.value);
+  const shipOpts=allShipOpts.filter(s=>checkedIds.includes(s.id)).map(s=>({id:s.id,name:s.name,price:s.price}));
+  const row={name,set_name:setN,price,lang,type,badge,shipping_options:JSON.stringify(shipOpts)};
+  if(img)row.img=img;
+  const result=await dbIns('products',row);
+  if(!result){errEl.textContent='Error adding product. If this persists, run: ALTER TABLE products ADD COLUMN IF NOT EXISTS badge text DEFAULT \'none\';';errEl.classList.add('show');return;}
+  document.getElementById('np-name').value='';document.getElementById('np-set').value='';document.getElementById('np-price').value='';document.getElementById('np-img').value='';
+  document.getElementById('np-badge').value='none';document.querySelectorAll('.btoggle').forEach((b,i)=>b.classList.toggle('active',i===0));
+  await renderAdminProducts();await renderShop();await updateDashboard();flashMsg('prod-added');
+}
+async function deleteProduct(id){await dbDel('products',{id});await renderAdminProducts();await renderShop();await updateDashboard();}
+async function renderAdminProducts(){
+  const prods=await dbGet('products');
+  const cnt=document.getElementById('prod-count');if(cnt)cnt.textContent=prods.length;
+  const tbody=document.getElementById('prod-table-body');if(!tbody)return;
+  if(!prods.length){tbody.innerHTML='<tr><td colspan="6" style="color:var(--subtle);padding:1rem">No products yet.</td></tr>';return;}
+  tbody.innerHTML=prods.map(p=>`<tr><td>${p.name}</td><td style="color:var(--muted)">${p.set_name||'—'}</td><td class="tbl-price">${p.price}</td><td><span class="tbl-tag ${p.lang==='jp'?'tbl-jp':'tbl-en'}">${(p.lang||'en').toUpperCase()}</span></td><td style="color:var(--muted);font-size:0.7rem;text-transform:capitalize">${p.badge||'none'}</td><td><button class="del-btn" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('');
+}
+async function addSet(){
+  const name=document.getElementById('ns-name').value.trim(),lang=document.getElementById('ns-lang').value;
+  const cards=document.getElementById('ns-cards').value.trim(),img=document.getElementById('ns-img').value.trim();
+  if(!name){alert('Name required.');return;}
+  await dbIns('sets',{name,lang,cards,img});
+  document.getElementById('ns-name').value='';document.getElementById('ns-cards').value='';document.getElementById('ns-img').value='';
+  await renderAdminSets();await renderSets();await updateDashboard();flashMsg('set-added');
+}
+async function deleteSet(id){await dbDel('sets',{id});await renderAdminSets();await renderSets();}
+async function renderAdminSets(){
+  const sets=await dbGet('sets');
+  const cnt=document.getElementById('set-count');if(cnt)cnt.textContent=sets.length;
+  const tbody=document.getElementById('set-table-body');if(!tbody)return;
+  if(!sets.length){tbody.innerHTML='<tr><td colspan="4" style="color:var(--subtle);padding:1rem">No sets yet.</td></tr>';return;}
+  tbody.innerHTML=sets.map(s=>`<tr><td>${s.name}</td><td><span class="tbl-tag ${s.lang==='JP'?'tbl-jp':'tbl-en'}">${s.lang}</span></td><td style="color:var(--muted)">${s.cards||'—'}</td><td><button class="del-btn" onclick="deleteSet('${s.id}')">Delete</button></td></tr>`).join('');
+}
+async function renderAdminOrders(){
+  const orders=await dbGet('orders');
+  const cnt=document.getElementById('order-count');if(cnt)cnt.textContent=orders.length;
+  const wrap=document.getElementById('orders-table-wrap');if(!wrap)return;
+  if(!orders.length){wrap.innerHTML='<p style="font-size:0.8rem;color:var(--muted)">No orders yet.</p>';return;}
+  wrap.innerHTML=`<div style="overflow-x:auto"><table class="prod-table"><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead><tbody>${orders.map(o=>`<tr><td style="font-family:'Cinzel',serif;color:var(--gold2);font-size:0.7rem">${o.order_ref}</td><td>${o.customer_name||'—'}<br><span style="font-size:0.65rem;color:var(--muted)">${o.email||''}</span></td><td style="color:var(--muted);font-size:0.72rem">${new Date(o.created_at).toLocaleDateString()}</td><td class="tbl-price">$${parseFloat(o.total||0).toFixed(2)}</td><td style="font-size:0.7rem;color:var(--muted);text-transform:capitalize">${o.payment_method||'—'}</td><td><span class="order-status ${o.status==='fulfilled'?'st-fulfilled':'st-pending'}">${o.status}</span></td><td><button class="edit-btn" onclick="fulfillOrder('${o.id}')">${o.status==='fulfilled'?'Done':'Fulfill'}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+async function fulfillOrder(id){await dbUpd('orders',{id},{status:'fulfilled'});await renderAdminOrders();await updateDashboard();}
+async function renderAdminUsers(){
+  const users=await dbGet('users');
+  const cnt=document.getElementById('users-count');if(cnt)cnt.textContent=users.length;
+  const wrap=document.getElementById('users-table-wrap');if(!wrap)return;
+  if(!users.length){wrap.innerHTML='<p style="font-size:0.8rem;color:var(--muted)">No users yet.</p>';return;}
+  const orders=await dbGet('orders','id,email');
+  wrap.innerHTML=`<table class="prod-table"><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Orders</th></tr></thead><tbody>${users.map(u=>`<tr><td>${u.name}</td><td style="color:var(--muted)">${u.email}</td><td style="color:var(--muted)">${new Date(u.created_at).toLocaleDateString()}</td><td style="color:var(--muted)">${orders.filter(o=>o.email===u.email).length}</td></tr>`).join('')}</tbody></table>`;
+}
+
+init();
+</script>
